@@ -354,10 +354,6 @@ th{color:#5B6B85!important}
 @keyframes agSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#authGate .ag-spin{animation-duration:3s}}
 </style>
-<style id="date-pill-css">
-.date-pill{display:block;margin-top:8px;padding:9px 12px;border-radius:12px;font-weight:800;font-size:16px;letter-spacing:.3px;color:#ffd978 !important;background:linear-gradient(135deg,#0f2250,#1b3570) !important;border:1.5px solid #d4a63a;box-shadow:0 2px 8px rgba(15,34,80,.25)}
-.date-pill.bad{color:#fff !important;background:#a33 !important;border-color:#f99}
-</style>
 </head>
 <body><div id="authGate" role="dialog" aria-modal="true" aria-labelledby="agTitle"><div class="ag-card">
 <svg class="ag-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#d6aa35"/><circle cx="50" cy="50" r="42" fill="#171717" stroke="#f0c64b" stroke-width="2"/><path d="M25 28 L43 73 Q50 88 57 73 L76 28" fill="none" stroke="#f0c64b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 8l3 7 8 1-6 5 1 8-6-4-7 4 2-8-6-5 8-1z" fill="#ffffff"/></svg>
@@ -1893,14 +1889,106 @@ if(!window.__noCloud)start();
  setTimeout(stuck,12000);
 })();
 </script>
-<script id="date-pill-js">
-/* Har date box ke neeche saaf "14 Dec 2026" dikhata hai - phone ki language/region kuch bhi ho */
+<style id="date-picker-css">
+.dp-btn{display:flex !important;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:12px 13px !important;border-radius:10px !important;border:1px solid #CBD6E8 !important;background:#FBFCFE !important;color:#0F2240 !important;font:inherit;font-weight:700;cursor:pointer;min-height:46px}
+.dp-btn:active{border-color:#C8962B !important;box-shadow:0 0 0 3px #C8962B26 !important}
+.dp-btn .dp-ic{font-size:18px;line-height:1}
+.dp-btn.dp-empty{color:#9aa6bb !important;font-weight:600}
+#dpOv{position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(7,16,32,.66);backdrop-filter:blur(3px)}
+#dpOv.on{display:flex}
+#dpBox{width:100%;max-width:340px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.45);border:1.5px solid #d4a63a;animation:dpIn .22s ease}
+@keyframes dpIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#dpHead{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:12px 8px;background:linear-gradient(135deg,#0f2250,#1b3570);color:#ffd978}
+#dpHead .dp-t{flex:1;text-align:center;font-weight:800;font-size:17px;letter-spacing:.3px}
+#dpHead button{width:38px;height:38px;border-radius:10px;background:rgba(255,217,120,.14) !important;color:#ffd978 !important;font-size:20px;font-weight:800;border:1px solid rgba(255,217,120,.4) !important;padding:0 !important;line-height:1}
+#dpWk,#dpGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 10px}
+#dpWk{padding-top:10px;padding-bottom:4px}
+#dpWk span{text-align:center;font-size:11px;font-weight:800;color:#6b7a96;text-transform:uppercase}
+#dpGrid{padding-bottom:10px}
+#dpGrid button,#dpGrid i{height:42px;border-radius:10px}
+#dpGrid button{background:#f3f6fb !important;color:#0F2240 !important;font-weight:700;font-size:15px;border:1px solid transparent !important;padding:0 !important}
+#dpGrid button.dp-today{border-color:#C8962B !important}
+#dpGrid button.dp-sel{background:linear-gradient(135deg,#f6d878,#d4a63a) !important;color:#0b1b33 !important;font-weight:900}
+#dpFoot{display:flex;gap:8px;padding:4px 10px 12px}
+#dpFoot button{flex:1;padding:12px !important;border-radius:11px !important;font-weight:800}
+#dpFoot .dp-go{background:linear-gradient(135deg,#f6d878,#d4a63a) !important;color:#0b1b33 !important}
+#dpFoot .dp-x{background:#eef2f8 !important;color:#0F2240 !important}
+</style>
+<script id="date-picker-js">
+/* Har phone par ek jaisa date picker: dikhta hai "14 Dec 2026" aur andar value YYYY-MM-DD rehti hai (app ka baaki code same chalta hai) */
 (function(){
  var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
- function fmt(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return null;return parseInt(m[3],10)+' '+M[parseInt(m[2],10)-1]+' '+m[1]}
- function upd(el){var pill=el.__pill;if(!pill)return;var t=fmt(el.value);pill.textContent=t?'📅 '+t:'📅 Date chuno';pill.className='date-pill'+(t?'':' bad')}
- function attach(el){if(el.__pill)return;var pill=document.createElement('span');el.__pill=pill;el.parentNode.insertBefore(pill,el.nextSibling);['input','change','blur'].forEach(function(e){el.addEventListener(e,function(){upd(el)})});upd(el)}
- function scan(){var list=document.querySelectorAll('input[type=date]');for(var i=0;i<list.length;i++){attach(list[i]);upd(list[i])}}
+ var MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ var desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+ function p2(n){return String(n).padStart(2,'0')}
+ function iso(y,m,d){return y+'-'+p2(m+1)+'-'+p2(d)}
+ function todayIso(){var d=new Date();return iso(d.getFullYear(),d.getMonth(),d.getDate())}
+ function parse(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?{y:+m[1],m:+m[2]-1,d:+m[3]}:null}
+ function fmt(v){var o=parse(v);return o?o.d+' '+M[o.m]+' '+o.y:null}
+
+ /* ---- popup ---- */
+ var ov=document.createElement('div');ov.id='dpOv';
+ ov.innerHTML='<div id="dpBox"><div id="dpHead"><button type="button" data-a="py">&laquo;</button><button type="button" data-a="pm">&lsaquo;</button><div class="dp-t" id="dpTitle"></div><button type="button" data-a="nm">&rsaquo;</button><button type="button" data-a="ny">&raquo;</button></div><div id="dpWk"></div><div id="dpGrid"></div><div id="dpFoot"><button type="button" class="dp-x" data-a="x">Cancel</button><button type="button" class="dp-go" data-a="t">Today</button></div></div>';
+ var cur=null,vy=0,vm=0;
+ function build(){
+  var sel=parse(desc.get.call(cur)),t=parse(todayIso());
+  document.getElementById('dpTitle').textContent=MF[vm]+' '+vy;
+  var first=new Date(vy,vm,1).getDay(),days=new Date(vy,vm+1,0).getDate(),h='';
+  for(var i=0;i<first;i++)h+='<i></i>';
+  for(var d=1;d<=days;d++){
+   var c='';
+   if(t.y===vy&&t.m===vm&&t.d===d)c+=' dp-today';
+   if(sel&&sel.y===vy&&sel.m===vm&&sel.d===d)c+=' dp-sel';
+   h+='<button type="button" data-d="'+d+'" class="'+c+'">'+d+'</button>';
+  }
+  document.getElementById('dpGrid').innerHTML=h;
+ }
+ function choose(v){
+  desc.set.call(cur,v);
+  cur.dispatchEvent(new Event('input',{bubbles:true}));
+  cur.dispatchEvent(new Event('change',{bubbles:true}));
+  refresh(cur);close();
+ }
+ function close(){ov.classList.remove('on');cur=null}
+ function open(el){
+  cur=el;var o=parse(desc.get.call(el))||parse(todayIso());vy=o.y;vm=o.m;build();ov.classList.add('on');
+ }
+ ov.addEventListener('click',function(e){
+  var b=e.target.closest('button'),a=b&&b.getAttribute('data-a');
+  if(e.target===ov){close();return}
+  if(!b||!cur)return;
+  if(b.hasAttribute('data-d')){choose(iso(vy,vm,+b.getAttribute('data-d')));return}
+  if(a==='x')close();
+  else if(a==='t')choose(todayIso());
+  else{
+   if(a==='pm'){vm--;if(vm<0){vm=11;vy--}}
+   if(a==='nm'){vm++;if(vm>11){vm=0;vy++}}
+   if(a==='py')vy--;
+   if(a==='ny')vy++;
+   build();
+  }
+ });
+ var wk=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],wh='';
+ wk.forEach(function(w){wh+='<span>'+w+'</span>'});
+ document.body.appendChild(ov);document.getElementById('dpWk').innerHTML=wh;
+
+ /* ---- har date box ---- */
+ function refresh(el){
+  var b=el.__dp;if(!b)return;var t=fmt(desc.get.call(el));
+  b.innerHTML='<span>'+(t||'Date chuno')+'</span><span class="dp-ic">📅</span>';
+  b.className='dp-btn'+(t?'':' dp-empty');
+ }
+ function attach(el){
+  if(el.__dp)return;
+  var b=document.createElement('button');b.type='button';el.__dp=b;
+  var v=desc.get.call(el);
+  el.type='text';el.style.display='none';desc.set.call(el,v);
+  Object.defineProperty(el,'value',{configurable:true,get:function(){return desc.get.call(el)},set:function(x){desc.set.call(el,x);refresh(el)}});
+  el.parentNode.insertBefore(b,el.nextSibling);
+  b.addEventListener('click',function(){open(el)});
+  refresh(el);
+ }
+ function scan(){var l=document.querySelectorAll('input[type=date]');for(var i=0;i<l.length;i++)attach(l[i])}
  scan();setInterval(scan,700);
 })();
 </script>
