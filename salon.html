@@ -354,6 +354,10 @@ th{color:#5B6B85!important}
 @keyframes agSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#authGate .ag-spin{animation-duration:3s}}
 </style>
+<style id="date-pill-css">
+.date-pill{display:block;margin-top:6px;padding:6px 10px;border-radius:10px;font-weight:700;font-size:14px;letter-spacing:.2px;color:#f5d27a;background:rgba(245,210,122,.12);border:1px solid rgba(245,210,122,.35)}
+.date-pill.bad{color:#ff9b9b;border-color:rgba(255,155,155,.4);background:rgba(255,155,155,.1)}
+</style>
 </head>
 <body><div id="authGate" role="dialog" aria-modal="true" aria-labelledby="agTitle"><div class="ag-card">
 <svg class="ag-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#d6aa35"/><circle cx="50" cy="50" r="42" fill="#171717" stroke="#f0c64b" stroke-width="2"/><path d="M25 28 L43 73 Q50 88 57 73 L76 28" fill="none" stroke="#f0c64b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 8l3 7 8 1-6 5 1 8-6-4-7 4 2-8-6-5 8-1z" fill="#ffffff"/></svg>
@@ -1887,6 +1891,17 @@ if(!window.__noCloud)start();
  function stuck(){if(window.__cloudStarted||window.__noCloud||window.__offlineMode)return;AG.problem('Internet ya Firebase load nahi ho paya. Internet chalu karke dobara try karo.')}
  var s=document.getElementById('cloud-js');if(s)s.addEventListener('error',stuck);
  setTimeout(stuck,12000);
+})();
+</script>
+<script id="date-pill-js">
+/* Har date box ke neeche saaf "14 Dec 2026" dikhata hai - phone ki language/region kuch bhi ho */
+(function(){
+ var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ function fmt(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return null;return parseInt(m[3],10)+' '+M[parseInt(m[2],10)-1]+' '+m[1]}
+ function upd(el){var pill=el.__pill;if(!pill)return;var t=fmt(el.value);pill.textContent=t?'📅 '+t:'📅 Date chuno';pill.className='date-pill'+(t?'':' bad')}
+ function attach(el){if(el.__pill)return;var pill=document.createElement('span');el.__pill=pill;el.parentNode.insertBefore(pill,el.nextSibling);['input','change','blur'].forEach(function(e){el.addEventListener(e,function(){upd(el)})});upd(el)}
+ function scan(){var list=document.querySelectorAll('input[type=date]');for(var i=0;i<list.length;i++){attach(list[i]);upd(list[i])}}
+ scan();setInterval(scan,700);
 })();
 </script>
 </body></html>
