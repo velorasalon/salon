@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2B0710">
-<title>Velora • VELORA Restaurant Manager</title>
+<title>Velora Restaurant Manager</title>
 <style>
 :root{--bg:#f4f4f2;--paper:#ffffff;--ink:#181818;--muted:#686868;--green:#d6aa35;--green2:#b88918;--gold:#f0c64b;--line:#e4e1d9;--red:#c94c4c;--shadow:0 10px 28px #11111110}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -1651,6 +1651,7 @@ function askConfirm(msg,onYes){
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
 window.__cloudStarted=true;
 
@@ -1693,6 +1694,11 @@ function joinDb(map){
 function start(){
   const app=initializeApp(firebaseConfig);
   const auth=getAuth(app);
+  const fn=getFunctions(app,"asia-south1");
+  const callEnsureAccess=httpsCallable(fn,"ensureAccess");
+  const callAdminClients=httpsCallable(fn,"getAdminClients");
+  const callSetClientStatus=httpsCallable(fn,"setClientStatus");
+  let licenseInfo=null,isVeloraAdmin=false;
   let fs;
   try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
   catch(e){fs=getFirestore(app)}
@@ -1760,7 +1766,47 @@ function start(){
   function applyCloud(m){synced=new Map(m);replaceDb(joinDb(m))}
   const sameMap=(a,b)=>{if(a.size!==b.size)return false;for(const [k,v] of a)if(b.get(k)!==v)return false;return true};
 
+  function showSubscriptionLock(message){
+    let box=$("veloraSubscriptionLock");
+    if(!box){box=document.createElement('div');box.id='veloraSubscriptionLock';box.style.cssText='position:fixed;inset:0;z-index:99999;background:#260b12f5;color:#fff;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:system-ui';document.body.appendChild(box)}
+    box.innerHTML='<div style="max-width:390px;background:#451321;border:1px solid #d6ad55;border-radius:20px;padding:26px"><div style="font-size:34px">🔒</div><h2 style="color:#f4d9a0;margin:8px 0">Velora access paused</h2><p style="line-height:1.6">'+message+'</p><p style="font-weight:800;color:#f4d9a0">Payment contact: 76768 35297</p><p>Please pay one time and use this software for lifetime access.</p><button id="veloraLockLogout" style="padding:12px 20px;border:0;border-radius:10px;font-weight:800;background:#f4d9a0;color:#400f19">Logout</button></div>';
+    $('veloraLockLogout').onclick=async()=>{try{await signOut(auth)}finally{location.reload()}};
+  }
+  function showTrialReminder(info){
+    if(!info||info.status!=='trial')return;
+    if(info.daysLeft===2)toast('Free trial reminder: 2 days remaining.');
+    else if(info.daysLeft===1)toast('Free trial reminder: 1 day remaining.');
+  }
+  async function loadVeloraAdminPanel(){
+    const settings=$('settings');if(!settings||$('veloraAdminCard'))return;
+    const card=document.createElement('div');card.className='card';card.id='veloraAdminCard';card.style.marginBottom='14px';
+    card.innerHTML='<h3 style="margin-top:0">Velora Owner Panel</h3><p class="muted">Client trial and lifetime payment control</p><button class="secondary" id="veloraRefreshClients" type="button" style="width:100%">Refresh client list</button><div id="veloraClientList" style="margin-top:12px">Loading clients…</div>';
+    settings.insertBefore(card,settings.firstChild);
+    $('veloraRefreshClients').onclick=refreshVeloraClients;
+    await refreshVeloraClients();
+  }
+  async function refreshVeloraClients(){
+    const host=$('veloraClientList');if(!host)return;host.textContent='Loading…';
+    try{
+      const res=await callAdminClients();const clients=res.data.clients||[];
+      if(!clients.length){host.textContent='Abhi koi client signup nahi hua.';return}
+      host.innerHTML='';
+      clients.forEach(c=>{
+        const row=document.createElement('div');row.style.cssText='border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;margin:8px 0';
+        const title=document.createElement('div');title.style.fontWeight='800';title.textContent=c.email||c.uid;
+        const detail=document.createElement('div');detail.className='muted';detail.style.margin='5px 0 10px';detail.textContent=(c.status||'trial').toUpperCase()+(c.status==='trial'?' • '+c.daysLeft+' day(s) left':'');
+        const action=document.createElement('button');action.type='button';action.className='secondary';action.style.width='100%';
+        action.textContent=c.status==='paid'?'Lifetime access active':(c.status==='blocked'?'Unblock client':'Mark as Paid (Lifetime)');
+        action.disabled=c.status==='paid';
+        action.onclick=async()=>{action.disabled=true;try{await callSetClientStatus({uid:c.uid,status:c.status==='blocked'?'trial':'paid'});toast(c.status==='blocked'?'Client unblocked':'Lifetime access activated');await refreshVeloraClients()}catch(e){toast('Update nahi hua. Dobara try karo.');action.disabled=false}};
+        row.append(title,detail,action);host.appendChild(row);
+      });
+    }catch(e){console.error(e);host.textContent='Admin list load nahi hui. Firebase Functions deploy aur admin email check karo.'}
+  }
+
   async function afterLogin(){
+    const access=await callEnsureAccess();licenseInfo=access.data;isVeloraAdmin=!!licenseInfo.isAdmin;
+    if(!licenseInfo.allowed){user=null;showSubscriptionLock('Your 7-day free trial has ended or this account has been blocked. Contact the owner to activate lifetime access.');return}
     const snap=await getDocs(partsRef());
     if(snap.empty&&snap.metadata.fromCache){
       user=null;
@@ -1784,6 +1830,8 @@ function start(){
     const e=$('acctEmail');if(e)e.textContent='Login: '+(user.email||'');
     status();
     AG.hide();
+    showTrialReminder(licenseInfo);
+    if(isVeloraAdmin)loadVeloraAdminPanel();
   }
 
   /* when the person returns to the app, pick up changes made on another phone */
