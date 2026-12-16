@@ -1829,7 +1829,13 @@ function start(){
         action.textContent=c.status==='paid'?'Lifetime access active':(c.status==='blocked'?'Unblock client':'Mark as Paid (Lifetime)');
         action.disabled=c.status==='paid';
         action.onclick=async()=>{action.disabled=true;try{await callSetClientStatus({uid:c.uid,status:c.status==='blocked'?'trial':'paid'});toast(c.status==='blocked'?'Client unblocked':'Lifetime access activated');await refreshVeloraClients()}catch(e){toast('Update nahi hua. Dobara try karo.');action.disabled=false}};
-        row.append(title,detail,action);host.appendChild(row);
+        row.append(title,detail,action);
+        if(c.status!=='blocked'){
+          const blk=document.createElement('button');blk.type='button';blk.className='secondary';blk.style.cssText='width:100%;margin-top:8px;color:#a11;border-color:#d99';blk.textContent='Block client';
+          blk.onclick=async()=>{if(!confirm('Is client ko block karna hai?'))return;blk.disabled=true;try{await callSetClientStatus({uid:c.uid,status:'blocked'});toast('Client blocked');await refreshVeloraClients()}catch(e){toast('Block nahi hua. Dobara try karo.');blk.disabled=false}};
+          row.appendChild(blk);
+        }
+        host.appendChild(row);
       });
     }catch(e){console.error(e);host.textContent='Admin list load nahi hui. Firestore rules publish aur owner email check karo.'}
   }
