@@ -1650,8 +1650,7 @@ function askConfirm(msg,onYes){
 <script type="module" id="cloud-js">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 window.__cloudStarted=true;
 
@@ -1694,14 +1693,45 @@ function joinDb(map){
 function start(){
   const app=initializeApp(firebaseConfig);
   const auth=getAuth(app);
-  const fn=getFunctions(app,"asia-south1");
-  const callEnsureAccess=httpsCallable(fn,"ensureAccess");
-  const callAdminClients=httpsCallable(fn,"getAdminClients");
-  const callSetClientStatus=httpsCallable(fn,"setClientStatus");
   let licenseInfo=null,isVeloraAdmin=false;
   let fs;
   try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
   catch(e){fs=getFirestore(app)}
+
+  /* ---- 7-day trial + lifetime payment (no Cloud Functions; enforced by Firestore rules) ---- */
+  const ADMIN_EMAIL='farookpeerzade57@gmail.com';
+  const TRIAL_DAYS=7,DAY_MS=86400000;
+  const tsMs=t=>t&&t.toMillis?t.toMillis():0;
+  const daysLeftOf=d=>Math.max(0,Math.ceil((tsMs(d.trialStartedAt)+TRIAL_DAYS*DAY_MS-Date.now())/DAY_MS));
+  async function callEnsureAccess(){
+    const email=String(user.email||'').toLowerCase();
+    if(email===ADMIN_EMAIL)return {data:{allowed:true,isAdmin:true,status:'owner',daysLeft:0}};
+    const ref=doc(fs,'licenses',user.uid);
+    let snap=await getDocFromServer(ref);
+    if(!snap.exists()){
+      await setDoc(ref,{uid:user.uid,email,status:'trial',trialStartedAt:serverTimestamp(),createdAt:serverTimestamp()});
+      snap=await getDocFromServer(ref);
+    }
+    const d=snap.data()||{};
+    if(d.status==='paid')return {data:{allowed:true,isAdmin:false,status:'paid',daysLeft:0}};
+    if(d.status==='blocked')return {data:{allowed:false,isAdmin:false,status:'blocked',daysLeft:0}};
+    const left=daysLeftOf(d);
+    if(left<=0)return {data:{allowed:false,isAdmin:false,status:'expired',daysLeft:0}};
+    return {data:{allowed:true,isAdmin:false,status:'trial',daysLeft:left}};
+  }
+  async function callAdminClients(){
+    const snap=await getDocsFromServer(collection(fs,'licenses'));
+    const clients=snap.docs.map(x=>{const d=x.data();return {uid:x.id,email:d.email||'',status:d.status||'trial',daysLeft:d.status==='trial'?daysLeftOf(d):0,_c:tsMs(d.createdAt)}});
+    clients.sort((a,b)=>b._c-a._c);
+    return {data:{clients}};
+  }
+  async function callSetClientStatus(o){
+    const upd={status:o.status,updatedAt:serverTimestamp()};
+    if(o.status==='paid')upd.paidAt=serverTimestamp();
+    if(o.status==='trial')upd.trialStartedAt=serverTimestamp();
+    await setDoc(doc(fs,'licenses',o.uid),upd,{merge:true});
+    return {data:{success:true}};
+  }
 
   const $=id=>document.getElementById(id);
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1801,7 +1831,7 @@ function start(){
         action.onclick=async()=>{action.disabled=true;try{await callSetClientStatus({uid:c.uid,status:c.status==='blocked'?'trial':'paid'});toast(c.status==='blocked'?'Client unblocked':'Lifetime access activated');await refreshVeloraClients()}catch(e){toast('Update nahi hua. Dobara try karo.');action.disabled=false}};
         row.append(title,detail,action);host.appendChild(row);
       });
-    }catch(e){console.error(e);host.textContent='Admin list load nahi hui. Firebase Functions deploy aur admin email check karo.'}
+    }catch(e){console.error(e);host.textContent='Admin list load nahi hui. Firestore rules publish aur owner email check karo.'}
   }
 
   async function afterLogin(){
