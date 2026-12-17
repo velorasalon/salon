@@ -665,7 +665,17 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
 </section>
 <section id="settings" class="page">
  <div class="section-head"><div><h2>Settings</h2><div class="muted">Manage restaurant records and protect your data</div></div></div>
- <div class="two"><div class="card"><h3 style="margin-top:0">Opening balances</h3><div class="field"><label>Opening cash (₹)</label><input id="openingCash" type="number" min="0"></div><div class="field"><label>Opening UPI (₹)</label><input id="openingUpi" type="number" min="0"></div><button class="secondary" style="width:100%" onclick="saveOpening()">Save opening balances</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Backup & restore</h3><p class="muted">Download a backup regularly so your salon records remain safe.</p><div class="row"><button class="primary" onclick="backup()">Download backup</button><label class="secondary" style="text-align:center;cursor:pointer">Restore backup<input type="file" accept="application/json,.json" style="display:none" onchange="restore(event)"></label></div><p class="muted" style="margin-bottom:0">A recovery copy of the previous saved data is kept in this browser when storage allows. Download a backup regularly and keep it outside your phone.</p></div></div>
+ <div class="card" id="veloraProtectionCard" style="margin-bottom:14px">
+  <h3 style="margin-top:0">Velora Data Protection</h3>
+  <p class="muted" id="veloraProtectionState">Checking local save and cloud sync status…</p>
+  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+   <div><small class="muted">This browser storage</small><div id="veloraLocalUsage" style="font-weight:800;margin-top:4px">Checking…</div></div>
+   <div><small class="muted">Last successful cloud sync</small><div id="veloraLastSync" style="font-weight:800;margin-top:4px">Not confirmed yet</div></div>
+  </div>
+  <p class="muted" style="margin:12px 0 0">Local save and Firestore offline cache help when internet is unavailable. Keep a downloaded backup on another device too. This panel does not show Firebase billing quota.</p>
+  <button class="secondary" type="button" id="veloraRefreshProtection" style="width:100%;margin-top:10px">Refresh protection status</button>
+ </div>
+ <div class="two"><div class="card"><h3 style="margin-top:0">Opening balances</h3><div class="field"><label>Opening cash (₹)</label><input id="openingCash" type="number" min="0"></div><div class="field"><label>Opening UPI (₹)</label><input id="openingUpi" type="number" min="0"></div><button class="secondary" style="width:100%" onclick="saveOpening()">Save opening balances</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Backup & restore</h3><p class="muted">Download a backup regularly so your restaurant records remain safe.</p><div class="row"><button class="primary" onclick="backup()">Download backup</button><label class="secondary" style="text-align:center;cursor:pointer">Restore backup<input type="file" accept="application/json,.json" style="display:none" onchange="restore(event)"></label></div><p class="muted" style="margin-bottom:0">Records save automatically in this browser on this phone. A recovery copy is kept when browser storage allows. Download backups regularly and keep a copy outside this phone. Cloud sync status is shown separately above.</p></div></div>
 </section>
 </div><div class="toast" id="toast"></div>
 <script>
@@ -839,7 +849,7 @@ function backup(){
  try {
   const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='royal-mandi-backup-'+today()+'.json';
+  a.href=url;a.download='velora-restaurant-backup-'+today()+'.json';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1500);
   toast('Backup download started');
@@ -854,15 +864,18 @@ function validBackupData(x){
  if(x.opening!==undefined&&(!x.opening||typeof x.opening!=='object'||Array.isArray(x.opening)))return false;
  return true;
 }
-function restore(ev){
+async function restore(ev){
  const input=ev.target,f=input.files&&input.files[0];if(!f)return;
  if(f.size>10*1024*1024){toast('Backup file is too large or invalid');input.value='';return;}
- const reader=new FileReader();
- reader.onload=()=>{
-  try{
-   const imported=JSON.parse(reader.result);
-   if(!validBackupData(imported))throw new Error('Backup structure is invalid');
-   askConfirm('Ye backup restore karna hai? Abhi ke saare records is backup se badal jayenge.',()=>{const previous=db;
+ try{
+  // Android content:// providers can fail with FileReader even when the picker returns a valid File.
+  let raw='';
+  if(typeof f.text==='function') raw=await f.text();
+  if(!raw && typeof f.arrayBuffer==='function') raw=new TextDecoder('utf-8').decode(await f.arrayBuffer());
+  if(!raw) throw new Error('The selected file returned no readable text. Try saving it in Downloads first.');
+  const imported=JSON.parse(raw);
+  if(!validBackupData(imported))throw new Error('Backup structure is invalid');
+  askConfirm('Ye backup restore karna hai? Abhi ke saare records is backup se badal jayenge.',()=>{const previous=db;
    db={...imported,
     sales:imported.sales,purchases:imported.purchases||[],expenses:imported.expenses||[],
     menu:imported.menu,stock:imported.stock,staff:imported.staff||[],
@@ -871,12 +884,9 @@ function restore(ev){
    };
    if(!save()){db=previous;render();toast('Restore could not be saved. Your current records were kept.');}
    else toast('Backup restored successfully');
-   });
-  }catch(e){console.error('Backup restore failed',e);toast('Invalid backup file. Your current records were not changed.');}
-  finally{input.value='';}
- };
- reader.onerror=()=>{toast('Could not read this backup file');input.value='';};
- reader.readAsText(f);
+  });
+ }catch(e){console.error('Backup restore failed',e);toast('Backup read failed: '+(e.message||'unsupported file'));}
+ finally{input.value='';}
 }
 function render(){let now=today(),m=monthOf(now),d=totals(m),td=db.sales.filter(x=>x.date===now),todayTotal=sum(td,'amount');
  headerMonth.textContent=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});todayLabel.textContent=new Date(now+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});monthLabel.textContent=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
@@ -1735,7 +1745,7 @@ function start(){
 
   const $=id=>document.getElementById(id);
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  let user=null,synced=new Map(),pending=0,timer=null,failed=false,retryT=null,busy=false;
+  let user=null,synced=new Map(),pending=0,timer=null,failed=false,retryT=null,busy=false,flushing=false,retryDelay=5000,lastSuccessfulSync=0;
 
   /* ---- keep the app's own local save, and add cloud sync after it ---- */
   const origSave=window.save;
@@ -1747,41 +1757,74 @@ function start(){
 
   const partsRef=()=>collection(fs,'shops',user.uid,'parts');
   function schedule(){clearTimeout(timer);timer=setTimeout(()=>{timer=null;flush()},700);status()}
-  function flush(){
-    if(!user)return;
-    const next=splitDb(db),uid=user.uid,ops=[];
-    next.forEach((json,id)=>{if(synced.get(id)!==json)ops.push(['set',id,json])});
-    synced.forEach((_,id)=>{if(!next.has(id))ops.push(['del',id])});
-    if(ops.length)failed=false;
-    ops.forEach(([t,id,json])=>{
-      const ref=doc(fs,'shops',uid,'parts',id);
-      pending++;
-      let p;
-      if(t==='set'){synced.set(id,json);p=setDoc(ref,{json:json,t:Date.now()})}
-      else{synced.delete(id);p=deleteDoc(ref)}
-      p.then(()=>{pending--;status()}).catch(e=>{
-        pending--;failed=true;console.error('Cloud write failed',id,e);
-        if(t==='set')synced.delete(id);else synced.set(id,'?');
-        status();retryLater();
-      });
-    });
-    status();
+  async function flush(){
+    if(!user||window.__offlineMode||flushing||!navigator.onLine)return;
+    flushing=true;
+    try{
+      const next=splitDb(db),uid=user.uid,ops=[];
+      next.forEach((json,id)=>{if(synced.get(id)!==json)ops.push(['set',id,json])});
+      synced.forEach((_,id)=>{if(!next.has(id))ops.push(['del',id])});
+      if(!ops.length){failed=false;retryDelay=5000;status();return;}
+      failed=false;
+      for(const [t,id,json] of ops){
+        const ref=doc(fs,'shops',uid,'parts',id);
+        pending++;status();
+        try{
+          if(t==='set')await setDoc(ref,{json:json,t:Date.now()});
+          else await deleteDoc(ref);
+          if(t==='set')synced.set(id,json);else synced.delete(id);
+          pending--;status();
+        }catch(e){
+          pending--;failed=true;console.error('Cloud write failed',id,e);
+          status();retryLater();break;
+        }
+      }
+      if(!failed&&pending===0){lastSuccessfulSync=Date.now();retryDelay=5000;status();}
+    }finally{flushing=false;}
   }
-  function retryLater(){if(retryT)return;retryT=setTimeout(()=>{retryT=null;if(user&&!window.__offlineMode)flush()},15000)}
+  function retryLater(){
+    if(retryT||!user||window.__offlineMode)return;
+    retryT=setTimeout(()=>{retryT=null;if(user&&!window.__offlineMode)flush();},retryDelay);
+    retryDelay=Math.min(retryDelay*2,5*60*1000);
+  }
   async function settle(ms){
     if(timer){clearTimeout(timer);timer=null;flush()}
     const t=Date.now();
-    while(pending>0&&Date.now()-t<ms)await sleep(150);
-    return pending===0&&!failed;
+    while((pending>0||flushing)&&Date.now()-t<ms)await sleep(150);
+    return pending===0&&!failed&&!timer&&!flushing;
   }
   function status(){
-    const el=$('acctSync');if(!el)return;
-    el.textContent=failed?'Sync nahi ho paya. Internet check karo, thodi der mein dobara koshish hoga.'
-      :(pending>0||timer)?(navigator.onLine?'Cloud pe save ho raha hai…':'Internet nahi hai. Internet aate hi cloud pe save hoga.')
-      :'Sab data cloud pe safe hai.';
+    const el=$('acctSync');
+    let message;
+    if(window.__offlineMode||!navigator.onLine)message='Offline: changes are saved on this device; cloud sync is waiting for internet.';
+    else if(failed)message='Cloud sync failed. Your local records are kept; automatic retry is scheduled.';
+    else if(pending>0||timer||flushing)message='Cloud sync in progress…';
+    else if(user)message='Cloud sync complete for the latest saved changes.';
+    else message='Not signed in to cloud.';
+    if(el)el.textContent=message;
+    const state=$('veloraProtectionState');if(state)state.textContent=message;
+    const last=$('veloraLastSync');if(last)last.textContent=lastSuccessfulSync?new Date(lastSuccessfulSync).toLocaleString('en-IN'):'No confirmed sync in this session';
+    refreshLocalUsage();
   }
-  window.addEventListener('online',()=>{if(user){flush()}status()});
+  async function refreshLocalUsage(){
+    const el=$('veloraLocalUsage');if(!el)return;
+    try{
+      const raw=localStorage.getItem(KEY)||'';
+      const bytes=new Blob([raw]).size;
+      let text=bytes<1024?bytes+' B':(bytes/1024).toFixed(1)+' KB';
+      if(navigator.storage&&navigator.storage.estimate){
+        const est=await navigator.storage.estimate();
+        if(est&&est.quota)text+=' · browser estimate '+Math.round((est.usage||0)/1024/1024)+' / '+Math.round(est.quota/1024/1024)+' MB';
+      }
+      el.textContent=text;
+    }catch(e){el.textContent='Unavailable';}
+  }
+  const refreshProtection=()=>{status();refreshLocalUsage()};
+  document.addEventListener('DOMContentLoaded',()=>{});
+  setTimeout(()=>{const b=$('veloraRefreshProtection');if(b)b.onclick=refreshProtection;refreshProtection();},0);
+  window.addEventListener('online',()=>{if(user&&!window.__offlineMode){if(retryT){clearTimeout(retryT);retryT=null;}flush();}status()});
   window.addEventListener('offline',status);
+  window.addEventListener('beforeunload',e=>{if(user&&(pending>0||timer||failed||flushing)){e.preventDefault();e.returnValue='Cloud sync is still pending. Your local copy is kept; leave this page open until sync completes.';return e.returnValue;}});
 
   /* ---- load / apply cloud data ---- */
   const mapOf=snap=>{const m=new Map();snap.forEach(s=>{const j=s.data().json;if(typeof j==='string')m.set(s.id,j)});return m};
@@ -1890,15 +1933,17 @@ function start(){
     const two=s.querySelector('.two');
     if(two)two.parentNode.insertBefore(card,two);else s.appendChild(card);
     $('acctLogout').onclick=logout;
+    const protectionBtn=$('veloraRefreshProtection');if(protectionBtn)protectionBtn.onclick=()=>{status();refreshLocalUsage()};
   })();
   async function logout(){
     AG.loading('Save ho raha hai…');
     const ok=await settle(7000);
     if(!ok){
-      const yes=await AG.ask('Kuch data abhi cloud pe save nahi hua. Logout karoge toh wo data is phone se hat jayega aur kho sakta hai.','Phir bhi logout karo','Wapas jao');
+      const yes=await AG.ask('Cloud sync abhi complete nahi hua. Is phone par local copy rakhi rahegi, lekin cloud par latest changes confirm nahi hue. Backup download karke hi logout karna safest hai. Logout karna hai?','Logout karo; local copy rakho','Wapas jao');
       if(!yes){AG.hide();return}
     }
-    try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_recovery')}catch(e){}
+    // IMPORTANT: Never clear local restaurant data on logout. It is the recovery copy
+    // for this device and may contain offline/pending changes.
     try{await signOut(auth)}catch(e){}
     location.reload();
   }
@@ -2127,4 +2172,77 @@ for(var i=0;i<28;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random
 (function f(t){x.clearRect(0,0,W,H);P.forEach(function(p){p.y-=p.v;p.x+=Math.sin(t/1500+p.a)*.3;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}x.globalAlpha=.25+.25*Math.sin(t/700+p.a);x.fillStyle='#D9A024';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(f)})(0)}
 })();
 </script>
+
+<style id="velora-v2-style">
+#veloraV2{border:1px solid #dce3eb;border-radius:16px;padding:16px;margin:14px 0;background:#fff;color:#182235}
+#veloraV2 .v2grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+#veloraV2 .v2tile{border:1px solid #e1e6ed;border-radius:12px;padding:12px;background:#fafbfd}
+#veloraV2 .v2tile strong{display:block;margin-bottom:5px}
+#veloraV2 button{margin:4px 6px 4px 0;min-height:40px}
+#veloraV2 .v2note{font-size:13px;color:#5d6878;line-height:1.5}
+#veloraV2 .v2history{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #e8edf2;padding:10px 0;flex-wrap:wrap}
+#veloraV2 .v2status{padding:9px 11px;border-radius:9px;background:#f1f5f9;font-size:13px;margin:10px 0}
+</style>
+<script id="velora-v2-protection">
+(function(){
+ const HISTORY_KEY='velora_local_recovery_history_v2';
+ const MAX_HISTORY=3;
+ const $=id=>document.getElementById(id);
+ function readHistory(){try{const x=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+ function writeHistory(list){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,MAX_HISTORY)));return true}catch(e){return false}}
+ function capture(label){
+   try{
+     const raw=localStorage.getItem('velora_royal_mandi_manager_v1');
+     if(!raw)return false;
+     const list=readHistory();
+     if(list[0]&&list[0].data===raw)return true;
+     list.unshift({id:Date.now(),at:new Date().toISOString(),label:label||'Automatic previous-version copy',data:raw});
+     while(list.length>MAX_HISTORY)list.pop();
+     return writeHistory(list);
+   }catch(e){return false}
+ }
+ function sizeOf(s){return (new Blob([s]).size/1024).toFixed(1)+' KB'}
+ function renderHistory(){
+   const host=$('veloraV2History');if(!host)return;
+   const list=readHistory();
+   if(!list.length){host.innerHTML='<p class="v2note">Abhi koi previous version capture nahi hua. Agli successful save se pehle current version ka copy banega.</p>';return}
+   host.innerHTML=list.map((x,i)=>'<div class="v2history"><div><strong>'+new Date(x.at).toLocaleString('en-IN')+'</strong><div class="v2note">'+x.label+' · '+sizeOf(x.data)+'</div></div><button class="secondary" type="button" data-v2restore="'+i+'">Restore this copy</button></div>').join('');
+   host.querySelectorAll('[data-v2restore]').forEach(b=>b.addEventListener('click',()=>restoreHistory(Number(b.dataset.v2restore))));
+ }
+ function downloadCurrent(){
+   try{const raw=localStorage.getItem('velora_royal_mandi_manager_v1');if(!raw){alert('Is device par saved data nahi mila.');return}
+    const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='velora-velora-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   }catch(e){alert('Backup download nahi ho paya. Browser storage check karein.')}
+ }
+ function restoreHistory(i){
+   const list=readHistory(),item=list[i];if(!item)return;
+   if(!confirm('Is previous copy ko restore karna hai? Current data pehle recovery history mein save karne ki koshish hogi.'))return;
+   try{
+     capture('Before restoring previous copy');
+     const parsed=JSON.parse(item.data);
+     if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.sales)||!Array.isArray(parsed.menu)||!Array.isArray(parsed.stock))throw new Error('Invalid backup');
+     db=parsed;db.staff||=[];db.attendance||=[];db.salaryPayments||=[];db.purchases||=[];db.stockUsage||=[];db.expenses||=[];db.sales||=[];db.menu||=[];db.stock||=[];db.opening||={cash:0,upi:0};
+     const ok=save();
+     if(ok!==false){alert('Previous local copy restore ho gayi. Internet available ho to cloud sync status bhi check karein.');renderHistory();}
+   }catch(e){alert('Restore fail hua. Current data ko change nahi kiya gaya. '+e.message)}
+ }
+ function install(){
+   const settings=$('settings');if(!settings||$('veloraV2'))return;
+   const panel=document.createElement('section');panel.id='veloraV2';
+   panel.innerHTML='<h3 style="margin:0 0 5px">Velora Data Protection · V2</h3><p class="v2note">Local recovery tools added. Cloud backup server and owner recovery are separate backend features and are not active in this file.</p><div class="v2grid"><div class="v2tile"><strong>1. Automatic local save</strong><span class="v2note">App ke existing save system ke through device/browser par.</span></div><div class="v2tile"><strong>2. Previous versions</strong><span class="v2note">Latest 3 local previous copies, storage allow kare to.</span></div><div class="v2tile"><strong>3. Download backup</strong><span class="v2note">JSON file ko phone ke Downloads ya doosre safe device par rakhein.</span></div><div class="v2tile"><strong>4. Cloud sync</strong><span class="v2note">Existing Firebase sync. Sync status ko verify karna zaroori hai.</span></div></div><div class="v2status" id="veloraV2Status">Recovery history ready. First copy next time data is saved.</div><div><button class="primary" type="button" id="veloraV2Download">Download current backup</button><button class="secondary" type="button" id="veloraV2Capture">Create local recovery copy now</button></div><h4 style="margin:14px 0 5px">Previous local versions</h4><div id="veloraV2History"></div><div class="v2status"><strong>Not yet enabled:</strong> independent scheduled cloud backups, admin/customer recovery portal, cloud point-in-time restore, backup monitoring and restore verification. These require secure server-side Firebase Functions/backup storage and rules; a front-end HTML file alone cannot provide them.</div><p class="v2note">Important: local recovery copies stay on this browser/device. If this phone is lost, browser data is cleared, or device storage fails, local copies may also be lost. Keep an external downloaded backup until independent cloud backup is configured and tested.</p>';
+   const card=$('veloraProtectionCard');if(card&&card.parentNode)card.parentNode.insertBefore(panel,card.nextSibling);else settings.insertBefore(panel,settings.firstChild);
+   $('veloraV2Download').onclick=downloadCurrent;
+   $('veloraV2Capture').onclick=()=>{const ok=capture('Manual local recovery copy');$('veloraV2Status').textContent=ok?'Local recovery copy created or latest copy already exists.':'Copy could not be saved; device storage may be full.';renderHistory()};
+   renderHistory();
+ }
+ // Preserve a previous local state before each successful write; keep only a small rolling history.
+ const originalSave=window.save;
+ if(typeof originalSave==='function'){
+   window.save=function(){capture('Automatic copy before save');return originalSave.apply(this,arguments)};
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+})();
+</script>
+
 </body></html>
