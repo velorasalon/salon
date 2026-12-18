@@ -439,6 +439,71 @@ html body .card.stat{position:relative}
 @media(min-width:900px){html body .section3d.salon-brand-showcase{min-height:310px!important}.rm-art{width:min(40%,440px)}}
 @media(max-width:559px){html body .salon-brand-showcase .s3-copy{max-width:46%!important}.rm-art{width:52%;right:-4px}.salon-brand-showcase .brand3d-title{font-size:22px!important}}
 </style>
+<style id="ov-ab-css">
+#ovAttList{display:grid;gap:8px}
+.ovr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+.ovr .nm{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovr .bt{display:flex;gap:6px;flex-shrink:0}
+.ovr .bt button{padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:#f8f5ee;color:#4a121d;font-weight:700;font-size:13px;cursor:pointer}
+.ovr .bt button.on.p{background:#2f7d4f;color:#fff;border-color:#2f7d4f}
+.ovr .bt button.on.a{background:#c94c4c;color:#fff;border-color:#c94c4c}
+.ovsum{font-size:13px;color:var(--muted);margin-top:2px}
+.abx{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fffdf8}
+.abx-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.abx-sw{position:relative;width:46px;height:26px;flex-shrink:0;display:inline-block}
+.abx-sw input{opacity:0;width:0;height:0;position:absolute}
+.abx-sw span{position:absolute;inset:0;background:#cfc8b8;border-radius:26px;transition:.2s;cursor:pointer}
+.abx-sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.abx-sw input:checked+span{background:#2f7d4f}
+.abx-sw input:checked+span:before{transform:translateX(20px)}
+html,body{max-width:100%;overflow-x:hidden}
+.card,.field input,.field select,textarea{max-width:100%;box-sizing:border-box}
+.card h2,.card h3,.stat strong{overflow-wrap:anywhere}
+.card table{width:100%}
+</style>
+<style id="ov-att-v2">
+.ovdate{display:flex;align-items:center;gap:10px;margin:2px 0 12px;flex-wrap:wrap}
+.ovdate label{font-weight:700;font-size:13px;color:var(--muted)}
+.ovdate input{flex:1;min-width:150px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit}
+#ovAttList{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.ovr{flex-direction:column;align-items:stretch;gap:8px}
+.ovr .nm{white-space:normal;overflow:visible}
+.ovr .bt{width:100%}
+.ovr .bt button{flex:1;padding:10px 8px}
+.ovsum{grid-column:1/-1}
+</style>
+<style id="ov-pro">
+/* ---------- Quick actions: original gold buttons + icon ---------- */
+.quick button{display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;min-height:52px;line-height:1.2}
+.quick button svg{flex:0 0 auto;width:20px;height:20px}
+.quick button span{min-width:0}
+/* ---------- Attendance ---------- */
+#ovAttCard{padding:clamp(14px,1.6vw,22px)}
+.ovdate .dp-btn{flex:1;min-width:170px;max-width:340px}
+#ovAttList{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.ovr{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid #eadfc8;border-radius:16px;background:linear-gradient(180deg,#fff,#fffaf0);box-shadow:0 6px 16px -12px #4a121d66}
+.ovr .top{display:flex;align-items:center;gap:11px;min-width:0}
+.ovr .av{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#f4d98a;background:linear-gradient(145deg,#5a1424,#3a0b17);box-shadow:0 0 0 3px #f4d98a55}
+.ovr .nm{flex:1;min-width:0;font-weight:800;font-size:16px;color:#3b0f1a;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.ovr .bd{flex:0 0 auto;font-style:normal;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.2px}
+.bd.p{background:#e3f4e9;color:#1f6b3f}.bd.a{background:#fbe4e4;color:#a73232}.bd.n{background:#f1ece0;color:#8a7a5c}
+.ovr .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.ovr .bt button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:10px 8px;border-radius:13px;font-size:15px;font-weight:800;border:1.5px solid #e2d6bb;background:#fff;color:#5b4a2c;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.ovr .bt button:hover{transform:translateY(-1px);box-shadow:0 6px 12px -8px #000a}
+.ovr .bt button:active{transform:scale(.97)}
+.ovr .bt button.p:hover{border-color:#2f7d4f;color:#1f6b3f}.ovr .bt button.a:hover{border-color:#c94c4c;color:#a73232}
+.ovr .bt button.on.p{background:linear-gradient(145deg,#38975f,#236b43);border-color:#236b43;color:#fff;box-shadow:0 8px 16px -8px #236b43}
+.ovr .bt button.on.a{background:linear-gradient(145deg,#d65c5c,#b03a3a);border-color:#b03a3a;color:#fff;box-shadow:0 8px 16px -8px #b03a3a}
+.ovsum{grid-column:1/-1;font-size:14px;font-weight:600;color:#6b5a3e;padding:2px 2px 0}
+/* ---------- every screen size ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.app{width:100%;margin-inline:auto}
+img,svg,canvas,video{max-width:100%}
+.page .card{overflow-wrap:anywhere}
+.page table{width:100%}
+@media(min-width:1000px) and (max-width:1599px){html body .app{max-width:1280px}}
+@media(max-width:380px){.quick button{font-size:14px;padding:11px 10px}.ovr .bt button{font-size:14px}}
+</style>
 </head>
 <body><div id="authGate" role="dialog" aria-modal="true" aria-labelledby="agTitle"><div class="ag-card">
 <svg class="ag-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#d6aa35"/><circle cx="50" cy="50" r="42" fill="#171717" stroke="#f0c64b" stroke-width="2"/><path d="M25 28 L43 73 Q50 88 57 73 L76 28" fill="none" stroke="#f0c64b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 8l3 7 8 1-6 5 1 8-6-4-7 4 2-8-6-5 8-1z" fill="#ffffff"/></svg>
@@ -575,12 +640,13 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  <div class="grid" style="margin-top:12px">
   <span hidden id="todayExpenses"></span><span hidden id="todayPurchases"></span><span hidden id="todaySalary"></span><span hidden id="todayNet"></span>
  </div>
- <div class="two" style="margin-top:14px">
-  <div class="card"><div class="section-head" style="margin-top:0"><h2>Today's activity</h2><span class="muted" id="todayCount">0 entries</span></div><div id="todayActivity" class="muted">No daily sales recorded yet.</div></div>
-  <div class="card"><div class="section-head" style="margin-top:0"><h2>Quick actions</h2></div><div class="quick"><button onclick="go('sale')">＋ Add Daily Sales</button><button onclick="go('cash')">＋ Add Expense</button><button onclick="go('inventory')">＋ Add Stock Purchase</button><button onclick="go('records')">View Reports</button></div></div>
+ <div style="margin-top:14px">
+  <div class="card"><div class="section-head" style="margin-top:0"><h2>Quick actions</h2></div><div class="quick"><button type="button" onclick="go('sale')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Add Daily Sales</span></button><button type="button" onclick="go('cash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg><span>Add Expense</span></button><button type="button" onclick="go('inventory')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Add Stock Purchase</span></button><button type="button" onclick="go('records')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>View Reports</span></button></div></div>
+  <div class="card" style="display:none" aria-hidden="true"><div class="section-head" style="margin-top:0"><h2>Today's activity</h2><span class="muted" id="todayCount">0 entries</span></div><div id="todayActivity" class="muted">No daily sales recorded yet.</div></div>
  </div>
  <div class="section-head"><h2>Monthly snapshot</h2><span class="muted" id="monthLabel"></span></div>
  <div class="card"><div class="row"><div><small class="muted">Sales</small><h2 id="snapSales">₹0</h2></div><div><small class="muted">Expenses + Stock purchases</small><h2 id="snapCosts">₹0</h2></div><div><small class="muted">Estimated surplus</small><h2 id="snapProfit">₹0</h2></div></div><div class="barwrap"><div class="bar" id="profitBar" style="width:0%"></div></div><div class="muted" style="margin-top:8px">Estimated surplus = sales − expenses − stock purchases</div></div>
+ <div class="card" id="ovAttCard" style="margin-top:14px"><div class="section-head" style="margin-top:0"><h2>Staff attendance</h2><span class="muted" id="ovAttCount"></span></div><div class="ovdate"><label for="ovAttDate">Date chuno</label><input id="ovAttDate" type="date"></div><div id="ovAttList"></div></div>
 </section>
 <section id="sale" class="page">
  <div class="section-head"><div><h2>Daily Sales Entry</h2><div class="muted">Enter the restaurant's total daily sales — no orders or customer billing</div></div></div>
@@ -675,7 +741,7 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
   <p class="muted" style="margin:12px 0 0">Local save and Firestore offline cache help when internet is unavailable. Keep a downloaded backup on another device too. This panel does not show Firebase billing quota.</p>
   <button class="secondary" type="button" id="veloraRefreshProtection" style="width:100%;margin-top:10px">Refresh protection status</button>
  </div>
- <div class="two"><div class="card"><h3 style="margin-top:0">Opening balances</h3><div class="field"><label>Opening cash (₹)</label><input id="openingCash" type="number" min="0"></div><div class="field"><label>Opening UPI (₹)</label><input id="openingUpi" type="number" min="0"></div><button class="secondary" style="width:100%" onclick="saveOpening()">Save opening balances</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Backup & restore</h3><p class="muted">Download a backup regularly so your restaurant records remain safe.</p><div class="row"><button class="primary" onclick="backup()">Download backup</button><label class="secondary" style="text-align:center;cursor:pointer">Restore backup<input type="file" accept="application/json,.json" style="display:none" onchange="restore(event)"></label></div><p class="muted" style="margin-bottom:0">Records save automatically in this browser on this phone. A recovery copy is kept when browser storage allows. Download backups regularly and keep a copy outside this phone. Cloud sync status is shown separately above.</p></div></div>
+ <div class="two"><div class="card"><h3 style="margin-top:0">Opening balances</h3><div class="field"><label>Opening cash (₹)</label><input id="openingCash" type="number" min="0"></div><div class="field"><label>Opening UPI (₹)</label><input id="openingUpi" type="number" min="0"></div><button class="secondary" style="width:100%" onclick="saveOpening()">Save opening balances</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Backup & restore</h3><p class="muted">Download a backup regularly so your restaurant records remain safe.</p><div class="row"><button class="primary" onclick="backup()">Download backup</button><label class="secondary" style="text-align:center;cursor:pointer">Restore backup<input type="file" accept="application/json,.json" style="display:none" onchange="restore(event)"></label></div><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Restore nahi ho raha? JSON paste karo</summary><p class="muted" style="margin:8px 0">Backup file ko Notes/text app me kholo, poora text copy karo aur yahan paste karo.</p><textarea id="restorePaste" rows="6" placeholder="Backup JSON yahan paste karo" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:12px;font-family:monospace;font-size:12px"></textarea><button class="secondary" style="width:100%;margin-top:8px" onclick="restoreFromPaste()">Restore from pasted JSON</button></details><div id="autoBackupBox" class="abx"><div class="abx-h"><strong>Auto backup</strong><label class="abx-sw"><input type="checkbox" id="abOn"><span></span></label></div><div class="muted" id="abStatus">Check ho raha hai…</div><button class="secondary" id="abFolder" type="button" style="display:none;width:100%;margin-top:8px">Auto-save folder chuno (laptop)</button></div><p class="muted" style="margin-bottom:0">Records save automatically in this browser on this phone. A recovery copy is kept when browser storage allows. Download backups regularly and keep a copy outside this phone. Cloud sync status is shown separately above.</p></div></div>
 </section>
 </div><div class="toast" id="toast"></div>
 <script>
@@ -864,15 +930,10 @@ function validBackupData(x){
  if(x.opening!==undefined&&(!x.opening||typeof x.opening!=='object'||Array.isArray(x.opening)))return false;
  return true;
 }
-async function restore(ev){
- const input=ev.target,f=input.files&&input.files[0];if(!f)return;
- if(f.size>10*1024*1024){toast('Backup file is too large or invalid');input.value='';return;}
+function applyBackupText(raw){
  try{
-  // Android content:// providers can fail with FileReader even when the picker returns a valid File.
-  let raw='';
-  if(typeof f.text==='function') raw=await f.text();
-  if(!raw && typeof f.arrayBuffer==='function') raw=new TextDecoder('utf-8').decode(await f.arrayBuffer());
-  if(!raw) throw new Error('The selected file returned no readable text. Try saving it in Downloads first.');
+  raw=String(raw||'').replace(/^\uFEFF/,'').trim();
+  if(!raw) throw new Error('Kuch paste/select nahi hua');
   const imported=JSON.parse(raw);
   if(!validBackupData(imported))throw new Error('Backup structure is invalid');
   askConfirm('Ye backup restore karna hai? Abhi ke saare records is backup se badal jayenge.',()=>{const previous=db;
@@ -883,9 +944,28 @@ async function restore(ev){
     stockUsage:imported.stockUsage||[],opening:imported.opening||{cash:0,upi:0}
    };
    if(!save()){db=previous;render();toast('Restore could not be saved. Your current records were kept.');}
-   else toast('Backup restored successfully');
+   else{const t=document.getElementById('restorePaste');if(t)t.value='';render();toast('Backup restored successfully');}
   });
- }catch(e){console.error('Backup restore failed',e);toast('Backup read failed: '+(e.message||'unsupported file'));}
+ }catch(e){console.error('Backup restore failed',e);toast('Backup read failed: '+(e.message||'invalid JSON'));}
+}
+function restoreFromPaste(){
+ const t=document.getElementById('restorePaste');
+ applyBackupText(t?t.value:'');
+}
+async function restore(ev){
+ const input=ev.target,f=input.files&&input.files[0];if(!f)return;
+ if(f.size>10*1024*1024){toast('Backup file is too large or invalid');input.value='';return;}
+ try{
+  let raw='';
+  if(typeof f.text==='function') raw=await f.text();
+  if(!raw && typeof f.arrayBuffer==='function') raw=new TextDecoder('utf-8').decode(await f.arrayBuffer());
+  if(!raw) throw new Error('File se text nahi mila');
+  applyBackupText(raw);
+ }catch(e){
+  console.error('Backup file read failed',e);
+  toast('File read nahi hui. Neeche "JSON paste karo" option use karo.');
+  const d=document.querySelector('#restorePaste');if(d&&d.closest('details'))d.closest('details').open=true;
+ }
  finally{input.value='';}
 }
 function render(){let now=today(),m=monthOf(now),d=totals(m),td=db.sales.filter(x=>x.date===now),todayTotal=sum(td,'amount');
@@ -974,7 +1054,7 @@ function renderExtras(){
  const att=document.getElementById('staffAttendanceGraphs');if(att)att.innerHTML=names.length?names.map(st=>{let rows=(db.attendance||[]).filter(x=>x.staffId===st.id&&monthOf(x.date)===month),present=rows.filter(x=>x.status==='Present').length,absent=rows.filter(x=>x.status==='Absent').length;return `<div class="card"><b>${esc(st.name)}</b><div class="muted" style="margin:8px 0">Attendance this month</div><div class="att-chart"><div class="att-col"><div class="att-up" style="height:${Math.max(3,present/Math.max(1,rows.length)*48)}px"></div><small>Present ${present}</small></div><div class="att-col"><div class="att-down" style="height:${Math.max(3,absent/Math.max(1,rows.length)*48)}px"></div><small>Absent ${absent}</small></div></div><div class="muted" style="margin-top:20px">${rows.length} attendance entries · present moves up, absent moves down</div></div>`}).join(''):'<div class="card muted">Add staff to see attendance graphs.</div>';
 }
 
-Object.assign(window,{go,addSale,addPurchase,recordStockUsage,addExpense,addStaff,paySalary,markAttendance,removeEntry,deleteMonth,saveOpening,backup,restore,render});
+Object.assign(window,{go,addSale,addPurchase,recordStockUsage,addExpense,addStaff,paySalary,markAttendance,removeEntry,deleteMonth,saveOpening,backup,restore,restoreFromPaste,applyBackupText,render});
 const initDateInputs=()=>{[saleDate,expenseDate,stockDate,usageDate,salaryDate,attendanceDate].forEach(el=>{if(el && !el.value)el.value=today()});};initDateInputs();recordMonth.value=monthOf(today());graphMonth.value=monthOf(today());render();
 </script><style id="fx-css">
 /* ===== FX: React Bits–style effects (plain CSS/JS) ===== */
@@ -2242,6 +2322,119 @@ for(var i=0;i<28;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random
    window.save=function(){capture('Automatic copy before save');return originalSave.apply(this,arguments)};
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+})();
+</script>
+
+<script id="velora-autobackup-attendance">
+(function(){
+ "use strict";
+ var $=function(id){return document.getElementById(id)};
+ /* ================= Overview: staff attendance ================= */
+ function todayStr(){try{return today()}catch(e){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}
+ function selDate(){var i=$('ovAttDate');return (i&&/^\d{4}-\d{2}-\d{2}$/.test(i.value))?i.value:todayStr()}
+ function renderOvAtt(){
+  var host=$('ovAttList'),cnt=$('ovAttCount');if(!host||typeof db==='undefined')return;
+  var di=$('ovAttDate');if(di&&!di.value)di.value=todayStr();var staff=db.staff||[],att=db.attendance||[],t=selDate();
+  if(!staff.length){host.innerHTML='<div class="muted">Abhi koi staff add nahi hai.</div><button class="secondary" style="margin-top:8px;width:100%" onclick="go(\'salary\')">Staff add karo</button>';if(cnt)cnt.textContent='';return}
+  var p=0,a=0;
+  var rows=staff.map(function(st){
+   var r=att.find(function(x){return x.staffId===st.id&&x.date===t}),stt=r&&r.status;
+   if(stt==='Present')p++;else if(stt==='Absent')a++;
+   var badge=stt==='Present'?'<em class="bd p">Present</em>':stt==='Absent'?'<em class="bd a">Absent</em>':'<em class="bd n">Not marked</em>';return '<div class="ovr"><div class="top"><span class="av">'+esc((st.name||'?').trim().charAt(0).toUpperCase())+'</span><span class="nm" title="'+esc(st.name)+'">'+esc(st.name)+'</span>'+badge+'</div><span class="bt"><button type="button" class="p'+(stt==='Present'?' on':'')+'" data-st="'+esc(st.id)+'" data-v="Present"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Present</button><button type="button" class="a'+(stt==='Absent'?' on':'')+'" data-st="'+esc(st.id)+'" data-v="Absent"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Absent</button></span></div>';
+  }).join('');
+  host.innerHTML=rows+'<div class="ovsum">'+(t===todayStr()?'Aaj':new Date(t+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}))+': '+p+' present · '+a+' absent · '+(staff.length-p-a)+' baaki</div>';
+  if(cnt)cnt.textContent='';
+ }
+ document.addEventListener('change',function(e){if(e.target&&e.target.id==='ovAttDate')renderOvAtt()});
+ document.addEventListener('input',function(e){if(e.target&&e.target.id==='ovAttDate')renderOvAtt()});
+ document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('#ovAttList button[data-st]');if(!b)return;
+  var st=(db.staff||[]).find(function(x){return x.id===b.dataset.st});if(!st)return;
+  var t=selDate(),old=(db.attendance||[]).find(function(x){return x.staffId===st.id&&x.date===t});
+  if(old)old.status=b.dataset.v;else db.attendance.push({id:uid(),staffId:st.id,staffName:st.name,date:t,status:b.dataset.v});
+  if(save())toast(st.name+': '+b.dataset.v);
+ });
+
+ /* ================= Auto backup ================= */
+ var K_ON='velora_autobackup_on',K_LAST='velora_autobackup_last',K_DIRTY='velora_autobackup_dirty';
+ var INTERVAL=3*60*60*1000;            // download fallback: at most once every 3 hours when data changed
+ var hasFS=typeof window.showDirectoryPicker==='function';
+ var dirHandle=null,timer=null;
+ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+ function enabled(){return ls(K_ON)!=='0'}
+ function stamp(){var d=new Date(),z=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())}
+ function fmt(ts){return ts?new Date(Number(ts)).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'abhi tak nahi'}
+ function setStatus(t){var e=$('abStatus');if(e)e.textContent=t}
+
+ /* remember the chosen folder (laptop Chrome/Edge) in IndexedDB */
+ function idb(mode,fn){return new Promise(function(res,rej){var r=indexedDB.open('velora_ab',1);r.onupgradeneeded=function(){r.result.createObjectStore('h')};r.onerror=function(){rej(r.error)};r.onsuccess=function(){var tx=r.result.transaction('h',mode),st=tx.objectStore('h'),q=fn(st);tx.oncomplete=function(){res(q&&q.result)};tx.onerror=function(){rej(tx.error)}}})}
+ function loadHandle(){return idb('readonly',function(s){return s.get('dir')}).then(function(h){dirHandle=h||null}).catch(function(){})}
+ function saveHandle(h){return idb('readwrite',function(s){return s.put(h,'dir')}).catch(function(){})}
+ function perm(ask){
+  if(!dirHandle)return Promise.resolve(false);
+  var o={mode:'readwrite'};
+  return dirHandle.queryPermission(o).then(function(p){if(p==='granted')return true;return ask?dirHandle.requestPermission(o).then(function(x){return x==='granted'}):false}).catch(function(){return false});
+ }
+ function writeFolder(json){
+  return dirHandle.getFileHandle('velora-restaurant-LATEST-backup.json',{create:true}).then(function(fh){return fh.createWritable()}).then(function(w){return w.write(json).then(function(){return w.close()})}).then(function(){
+   return dirHandle.getFileHandle('velora-restaurant-backup-'+todayStr()+'.json',{create:true})}).then(function(fh){return fh.createWritable()}).then(function(w){return w.write(json).then(function(){return w.close()})});
+ }
+ function downloadFile(json){
+  var blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='velora-restaurant-backup-'+stamp()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},3000);
+ }
+ function snapshot(){try{return JSON.stringify(db,null,2)}catch(e){return null}}
+
+ function runBackup(userGesture){
+  if(!enabled())return Promise.resolve();
+  var json=snapshot();if(!json)return Promise.resolve();
+  var useFolder=hasFS&&dirHandle;
+  return (useFolder?perm(userGesture):Promise.resolve(false)).then(function(ok){
+   if(useFolder&&ok){
+    return writeFolder(json).then(function(){ls(K_LAST,String(Date.now()));ls(K_DIRTY,'0');paint()}).catch(function(){setStatus('Folder me save nahi hua. Folder dobara chuno.')});
+   }
+   if(useFolder&&!ok){ls(K_DIRTY,'1');paint();return}   // wait for a tap to re-grant folder permission
+   // phone / no folder access: automatic download, rate-limited, only after a user tap
+   if(!userGesture){ls(K_DIRTY,'1');return}
+   var last=Number(ls(K_LAST)||0);
+   if(Date.now()-last<INTERVAL){ls(K_DIRTY,'1');return}
+   downloadFile(json);ls(K_LAST,String(Date.now()));ls(K_DIRTY,'0');paint();toast('Auto backup Downloads me save hua');
+  });
+ }
+ function schedule(){ls(K_DIRTY,'1');clearTimeout(timer);timer=setTimeout(function(){runBackup(false)},2500)}
+ // On the next tap, finish any pending backup (browsers only allow downloads/permission prompts after a tap)
+ document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('#abOn,#abFolder'))return;
+  if(ls(K_DIRTY)==='1'&&enabled())runBackup(true);
+ },true);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&ls(K_DIRTY)==='1'&&enabled()&&hasFS&&dirHandle)runBackup(false)});
+
+ function paint(){
+  var on=$('abOn'),fb=$('abFolder');if(!on)return;
+  on.checked=enabled();
+  if(fb)fb.style.display=hasFS?'block':'none';
+  if(!enabled()){setStatus('Band hai. Data sirf is browser me save hota hai.');return}
+  var last=fmt(ls(K_LAST));
+  if(hasFS&&dirHandle){setStatus('Folder: "'+(dirHandle.name||'chuna hua')+'" me har change pe apne aap save. Last: '+last);if(fb)fb.textContent='Folder badlo'}
+  else if(hasFS){setStatus('Laptop par ek baar folder chuno, phir har change pe file apne aap us folder me save hogi.')}
+  else{setStatus('Data badalne ke baad, har 3 ghante me ek backup file Downloads me apne aap save hogi. Last: '+last)}
+ }
+ function bind(){
+  var on=$('abOn'),fb=$('abFolder');if(!on||on.dataset.b)return;on.dataset.b='1';
+  on.addEventListener('change',function(){ls(K_ON,on.checked?'1':'0');paint();if(on.checked){ls(K_DIRTY,'1');runBackup(true)}});
+  if(fb)fb.addEventListener('click',function(){
+   window.showDirectoryPicker({mode:'readwrite',id:'velora-backup'}).then(function(h){dirHandle=h;return saveHandle(h)}).then(function(){ls(K_DIRTY,'1');return runBackup(true)}).then(paint).catch(function(){});
+  });
+  loadHandle().then(paint);paint();
+ }
+
+ /* hook into the existing save()/render() */
+ var os=window.save;
+ if(typeof os==='function')window.save=function(){var r=os.apply(this,arguments);if(r!==false)schedule();return r};
+ var or=window.render;
+ if(typeof or==='function')window.render=function(){var r=or.apply(this,arguments);try{renderOvAtt();bind()}catch(e){console.warn(e)}return r};
+ function init(){try{renderOvAtt();bind()}catch(e){console.warn(e)}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 
