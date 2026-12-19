@@ -1826,6 +1826,8 @@ function start(){
   const $=id=>document.getElementById(id);
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   let user=null,synced=new Map(),pending=0,timer=null,failed=false,retryT=null,busy=false,flushing=false,retryDelay=5000,lastSuccessfulSync=0;
+  /* Reads bachane ke liye: cloud se dobara data sirf 10 minute me ek baar check hoga */
+  let lastCloudCheck=0;const CLOUD_CHECK_GAP=10*60*1000;
 
   /* ---- keep the app's own local save, and add cloud sync after it ---- */
   const origSave=window.save;
@@ -1967,6 +1969,7 @@ function start(){
     const access=await callEnsureAccess();licenseInfo=access.data;isVeloraAdmin=!!licenseInfo.isAdmin;
     if(!licenseInfo.allowed){user=null;showSubscriptionLock('Your 7-day free trial has ended or this account has been blocked. Contact the owner to activate lifetime access.');return}
     const snap=await getDocs(partsRef());
+    lastCloudCheck=Date.now();
     if(snap.empty&&snap.metadata.fromCache){
       user=null;
       AG.problem('Internet se cloud data verify nahi ho paya. Internet chalu karke dobara try karo.');
@@ -1996,7 +1999,9 @@ function start(){
   /* when the person returns to the app, pick up changes made on another phone */
   document.addEventListener('visibilitychange',async()=>{
     if(document.visibilityState!=='visible'||!user||pending>0||timer||busy||window.__offlineMode)return;
+    if(Date.now()-lastCloudCheck<CLOUD_CHECK_GAP)return;
     try{
+      lastCloudCheck=Date.now();
       const snap=await getDocs(partsRef());
       if(snap.metadata.fromCache||snap.empty)return;
       const m=mapOf(snap);
