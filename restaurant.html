@@ -1945,7 +1945,7 @@ function askConfirm(msg,onYes){
 <script type="module" id="cloud-js">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 window.__cloudStarted=true;
 
@@ -1993,20 +1993,21 @@ function start(){
   try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
   catch(e){fs=getFirestore(app)}
 
-  /* ---- 90-day trial + selectable paid plans + manual block control ---- */
+  /* ---- Velora access: 7-day trial, first paid activation 90 days, monthly renewal 30 days ---- */
   const ADMIN_EMAIL='farooqpeerzade57@gmail.com';
-  const TRIAL_DAYS=90,DAY_MS=86400000;
-  const tsMs=t=>t&&typeof t.toMillis==='function'?t.toMillis():(typeof t==='number'?t:0);
-  const expiryMs=d=>d.status==='paid'?tsMs(d.paidUntil):tsMs(d.trialStartedAt)+TRIAL_DAYS*DAY_MS;
-  const daysLeftOf=d=>Math.max(0,Math.ceil((expiryMs(d)-Date.now())/DAY_MS));
-  function clientAccessState(d){
-    if(d.status==='blocked')return {allowed:false,status:'blocked',daysLeft:0};
+  const TRIAL_DAYS=7,DAY_MS=86400000;
+  const tsMs=t=>t&&typeof t.toMillis==='function'?t.toMillis():(t instanceof Date?t.getTime():0);
+  const daysLeftUntil=ms=>Math.max(0,Math.ceil((ms-Date.now())/DAY_MS));
+  const trialEndMs=d=>tsMs(d.trialStartedAt)+TRIAL_DAYS*DAY_MS;
+  const paidEndMs=d=>tsMs(d.paidUntil);
+  function licenseState(d){
+    if(d.status==='blocked')return {status:'blocked',daysLeft:0};
     if(d.status==='paid'){
-      const left=daysLeftOf(d);
-      return left>0?{allowed:true,status:'paid',daysLeft:left}:{allowed:false,status:'expired',daysLeft:0};
+      const left=daysLeftUntil(paidEndMs(d));
+      return left>0?{status:'paid',daysLeft:left}:{status:'expired',daysLeft:0};
     }
-    const left=daysLeftOf(d);
-    return left>0?{allowed:true,status:'trial',daysLeft:left}:{allowed:false,status:'expired',daysLeft:0};
+    const left=daysLeftUntil(trialEndMs(d));
+    return left>0?{status:'trial',daysLeft:left}:{status:'expired',daysLeft:0};
   }
   async function callEnsureAccess(){
     const email=String(user.email||'').toLowerCase();
@@ -2017,33 +2018,30 @@ function start(){
       await setDoc(ref,{uid:user.uid,email,status:'trial',trialStartedAt:serverTimestamp(),createdAt:serverTimestamp()});
       snap=await getDocFromServer(ref);
     }
-    const d=snap.data()||{};
-    return {data:{...clientAccessState(d),isAdmin:false,paidPlan:d.paidPlan||null,paidUntil:d.paidUntil||null}};
+    const d=snap.data()||{},state=licenseState(d);
+    return {data:{allowed:state.status==='trial'||state.status==='paid',isAdmin:false,...state}};
   }
   async function callAdminClients(){
     const snap=await getDocsFromServer(collection(fs,'licenses'));
-    const clients=snap.docs.map(x=>{
-      const d=x.data();
-      const state=clientAccessState(d);
-      return {uid:x.id,email:d.email||'',status:d.status||'trial',effectiveStatus:state.status,daysLeft:state.daysLeft,paidPlan:d.paidPlan||'',paidAt:d.paidAt||null,paidUntil:d.paidUntil||null,trialStartedAt:d.trialStartedAt||null,blockedFromStatus:d.blockedFromStatus||'trial',_c:tsMs(d.createdAt)};
-    });
+    const clients=snap.docs.map(x=>{const d=x.data(),state=licenseState(d);return {uid:x.id,email:d.email||'',status:state.status,daysLeft:state.daysLeft,planDays:d.planDays||0,paidUntil:paidEndMs(d),_c:tsMs(d.createdAt)}});
     clients.sort((a,b)=>b._c-a._c);
     return {data:{clients}};
   }
   async function callSetClientStatus(o){
     const ref=doc(fs,'licenses',o.uid);
-    const upd={updatedAt:serverTimestamp()};
-    if(o.status==='paid'){
-      const days=o.days===30?30:90;
-      upd.status='paid';upd.paidPlan=days===30?'monthly':'90-days';
-      upd.paidAt=serverTimestamp();upd.paidUntil=Timestamp.fromMillis(Date.now()+days*DAY_MS);
-      upd.blockedFromStatus=null;
-    }else if(o.status==='blocked'){
-      upd.status='blocked';upd.blockedFromStatus=o.previousStatus||'trial';
+    if(o.status==='blocked'){
+      const snap=await getDocFromServer(ref),d=snap.exists()?snap.data():{};
+      await setDoc(ref,{status:'blocked',blockedFromStatus:d.status||'trial',blockedFromPaidUntil:d.paidUntil||null,blockedFromTrialStartedAt:d.trialStartedAt||null,updatedAt:serverTimestamp()}, {merge:true});
     }else if(o.status==='unblock'){
-      upd.status=o.restoreStatus||'trial';upd.blockedFromStatus=null;
+      const snap=await getDocFromServer(ref),d=snap.exists()?snap.data():{};
+      const prior=d.blockedFromStatus||'trial';
+      const restored=prior==='paid'&&tsMs(d.blockedFromPaidUntil)>Date.now()?'paid':(prior==='trial'&&daysLeftUntil(tsMs(d.blockedFromTrialStartedAt)+TRIAL_DAYS*DAY_MS)>0?'trial':'expired');
+      await setDoc(ref,{status:restored,paidUntil:restored==='paid'?d.blockedFromPaidUntil:null,trialStartedAt:restored==='trial'?d.blockedFromTrialStartedAt:null,updatedAt:serverTimestamp()}, {merge:true});
+    }else if(o.status==='paid'){
+      const days=Number(o.days);
+      if(days!==90&&days!==30)throw new Error('Invalid plan duration');
+      await setDoc(ref,{status:'paid',planDays:days,paidAt:serverTimestamp(),paidUntil:new Date(Date.now()+days*DAY_MS),updatedAt:serverTimestamp()}, {merge:true});
     }
-    await setDoc(ref,upd,{merge:true});
     return {data:{success:true}};
   }
 
@@ -2148,7 +2146,7 @@ function start(){
   function showSubscriptionLock(message){
     let box=$("veloraSubscriptionLock");
     if(!box){box=document.createElement('div');box.id='veloraSubscriptionLock';box.style.cssText='position:fixed;inset:0;z-index:99999;background:#260b12f5;color:#fff;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:system-ui';document.body.appendChild(box)}
-    box.innerHTML='<div style="max-width:390px;background:#451321;border:1px solid #d6ad55;border-radius:20px;padding:26px"><div style="font-size:34px">🔒</div><h2 style="color:#f4d9a0;margin:8px 0">Velora access paused</h2><p style="line-height:1.6">'+message+'</p><p style="font-weight:800;color:#f4d9a0">Payment contact: 76768 35297</p><p>Contact the owner to renew your 30-day or 90-day access.</p><button id="veloraLockLogout" style="padding:12px 20px;border:0;border-radius:10px;font-weight:800;background:#f4d9a0;color:#400f19">Logout</button></div>';
+    box.innerHTML='<div style="max-width:390px;background:#451321;border:1px solid #d6ad55;border-radius:20px;padding:26px"><div style="font-size:34px">🔒</div><h2 style="color:#f4d9a0;margin:8px 0">Velora access paused</h2><p style="line-height:1.6">'+message+'</p><p style="font-weight:800;color:#f4d9a0">Payment contact: 76768 35297</p><p>Please pay one time and use this software for lifetime access.</p><button id="veloraLockLogout" style="padding:12px 20px;border:0;border-radius:10px;font-weight:800;background:#f4d9a0;color:#400f19">Logout</button></div>';
     $('veloraLockLogout').onclick=async()=>{try{await signOut(auth)}finally{location.reload()}};
   }
   function showTrialReminder(info){
@@ -2159,12 +2157,11 @@ function start(){
   async function loadVeloraAdminPanel(){
     const settings=$('settings');if(!settings||$('veloraAdminCard'))return;
     const card=document.createElement('div');card.className='card';card.id='veloraAdminCard';card.style.marginBottom='14px';
-    card.innerHTML='<h3 style="margin-top:0">Velora Owner Panel</h3><p class="muted">Client trial, 30-day / 90-day paid access, and manual block control</p><button class="secondary" id="veloraRefreshClients" type="button" style="width:100%">Refresh client list</button><div id="veloraClientList" style="margin-top:12px">Loading clients…</div>';
+    card.innerHTML='<h3 style="margin-top:0">Velora Owner Panel</h3><p class="muted">7-day free trial • First paid plan: 90 days • Monthly renewal: 30 days</p><button class="secondary" id="veloraRefreshClients" type="button" style="width:100%">Refresh client list</button><div id="veloraClientList" style="margin-top:12px">Loading clients…</div>';
     settings.insertBefore(card,settings.firstChild);
     $('veloraRefreshClients').onclick=refreshVeloraClients;
     await refreshVeloraClients();
   }
-  function dateLabel(t){const n=tsMs(t);return n?new Date(n).toLocaleDateString('en-IN'):'—'}
   async function refreshVeloraClients(){
     const host=$('veloraClientList');if(!host)return;host.textContent='Loading…';
     try{
@@ -2175,39 +2172,41 @@ function start(){
         const row=document.createElement('div');row.style.cssText='border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;margin:8px 0';
         const title=document.createElement('div');title.style.fontWeight='800';title.textContent=c.email||c.uid;
         const detail=document.createElement('div');detail.className='muted';detail.style.margin='5px 0 10px';
-        const effective=c.status==='blocked'?'BLOCKED':c.effectiveStatus.toUpperCase();
-        const plan=c.status==='paid'?(c.paidPlan==='monthly'?'Monthly (30 days)':'90 Days'):(c.status==='blocked'?'Manual block':'Free trial (90 days)');
-        detail.textContent=effective+' • '+plan+' • '+(c.status==='paid'?'Paid: '+dateLabel(c.paidAt)+' • Expires: '+dateLabel(c.paidUntil):'Days left: '+c.daysLeft);
+        const expiry=c.status==='paid'&&c.paidUntil?(' • Expires: '+new Date(c.paidUntil).toLocaleDateString()):'';
+        detail.textContent=(c.status||'trial').toUpperCase()+(c.status==='trial'||c.status==='paid'?' • '+c.daysLeft+' day(s) left':'')+expiry;
         const action=document.createElement('button');action.type='button';action.className='secondary';action.style.width='100%';
-        action.textContent='Mark as Paid';
+        action.textContent=c.status==='blocked'?'Unblock client':'Mark as Paid';
         action.onclick=async()=>{
-          const choice=window.prompt(`Paid plan select karo:\n1 = Monthly (30 days)\n2 = 90 Days`,'1');
-          if(choice===null)return;
-          const days=choice.trim()==='1'?30:choice.trim()==='2'?90:0;
-          if(!days){toast('1 ya 2 select karo.');return;}
           action.disabled=true;
-          try{await callSetClientStatus({uid:c.uid,status:'paid',days});toast(days===30?'Monthly access 30 days ke liye activate hua':'90-day access activate hua');await refreshVeloraClients();}
-          catch(e){console.error(e);toast('Update nahi hua. Rules check karo.');action.disabled=false;}
+          try{
+            if(c.status==='blocked'){
+              await callSetClientStatus({uid:c.uid,status:'unblock'});
+              toast('Client access checked and restored where still valid');
+            }else{
+              const choice=prompt('Payment duration select karo:\n90 = First paid activation (90 days)\n30 = Monthly subscription (30 days)');
+              if(choice===null){action.disabled=false;return;}
+              const days=Number(String(choice).trim());
+              if(days!==90&&days!==30){toast('Sirf 90 ya 30 enter karo.');action.disabled=false;return;}
+              await callSetClientStatus({uid:c.uid,status:'paid',days});
+              toast(days+' days access activated');
+            }
+            await refreshVeloraClients();
+          }catch(e){console.error(e);toast('Update nahi hua. Firestore rules check karo.');action.disabled=false}
         };
-        row.append(title,detail);
-        if(c.status==='blocked'){
-          const unblock=document.createElement('button');unblock.type='button';unblock.className='secondary';unblock.style.width='100%';unblock.textContent='Unblock client';
-          unblock.onclick=async()=>{unblock.disabled=true;try{await callSetClientStatus({uid:c.uid,status:'unblock',restoreStatus:c.blockedFromStatus});toast('Client unblocked; original plan dates preserved');await refreshVeloraClients();}catch(e){console.error(e);toast('Unblock nahi hua. Rules check karo.');unblock.disabled=false;}};
-          row.appendChild(unblock);
-        }else{
-          row.appendChild(action);
+        row.append(title,detail,action);
+        if(c.status!=='blocked'){
           const blk=document.createElement('button');blk.type='button';blk.className='secondary';blk.style.cssText='width:100%;margin-top:8px;color:#a11;border-color:#d99';blk.textContent='Block client';
-          blk.onclick=async()=>{if(!confirm('Is client ko block karna hai?'))return;blk.disabled=true;try{await callSetClientStatus({uid:c.uid,status:'blocked',previousStatus:c.status});toast('Client blocked; data safe rahega');await refreshVeloraClients();}catch(e){console.error(e);toast('Block nahi hua. Rules check karo.');blk.disabled=false;}};
+          blk.onclick=async()=>{if(!confirm('Is client ko block karna hai?'))return;blk.disabled=true;try{await callSetClientStatus({uid:c.uid,status:'blocked'});toast('Client blocked');await refreshVeloraClients()}catch(e){toast('Block nahi hua. Dobara try karo.');blk.disabled=false}};
           row.appendChild(blk);
         }
         host.appendChild(row);
       });
-    }catch(e){console.error(e);host.textContent='Admin list load nahi hui. Firestore rules aur owner email check karo.'}
+    }catch(e){console.error(e);host.textContent='Admin list load nahi hui. Firestore rules publish aur owner email check karo.'}
   }
 
   async function afterLogin(){
     const access=await callEnsureAccess();licenseInfo=access.data;isVeloraAdmin=!!licenseInfo.isAdmin;
-    if(!licenseInfo.allowed){user=null;showSubscriptionLock(licenseInfo.status==='blocked'?'This account has been manually blocked. Contact the owner.':'Your 90-day free trial or paid plan has expired. Contact the owner to renew access.');return}
+    if(!licenseInfo.allowed){user=null;showSubscriptionLock('Your trial or paid subscription has expired, or this account has been blocked. Contact Velora owner to renew access.');return}
     const snap=await getDocs(partsRef());
     lastCloudCheck=Date.now();
     if(snap.empty&&snap.metadata.fromCache){
