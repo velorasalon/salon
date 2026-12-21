@@ -637,7 +637,81 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
   <div class="card stat"><small>Cash in Hand</small><strong id="cashBalance">₹0</strong><div class="hint">Current month movement</div></div>
   <div class="card stat"><small>UPI Collection</small><strong id="upiBalance">₹0</strong><div class="hint">Current month movement</div></div>
  </div>
- <div class="grid" style="margin-top:12px">
+ <!-- VELORA ALERTS -->
+<style>
+.va-wrap{margin-top:14px;display:grid;gap:12px}
+.va-alert{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;border-radius:16px;border:1px solid;font-size:13px;line-height:1.45;animation:vaIn .5s ease both}
+.va-alert b{display:block;font-size:14px;margin-bottom:2px}
+.va-ico{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:16px}
+.va-red{background:#fdecec;border-color:#e6a1a1;color:#7d1f1f}.va-red .va-ico{background:#c94c4c;animation:vaPulse 1.4s infinite}
+.va-yel{background:#fff6dc;border-color:#ecd07a;color:#6b5008}.va-yel .va-ico{background:#d6aa35}
+.va-grn{background:#eaf6ec;border-color:#a6d3ad;color:#1f5a2b}.va-grn .va-ico{background:#3f9b55}
+.va-card h3{margin:0 0 4px;font-family:Georgia,serif;font-size:17px}
+.va-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#686868;flex-wrap:wrap}
+.va-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.va-scroll table{min-width:640px}.va-scroll th,.va-scroll td{white-space:nowrap;padding-right:14px}
+.va-big{font-size:26px;font-weight:800;font-family:Georgia,serif}
+.va-meter{height:16px;border-radius:99px;position:relative;margin:12px 0 6px;background:linear-gradient(90deg,#c94c4c 0 33%,#d6aa35 33% 66%,#3f9b55 66% 100%)}
+.va-pin{position:absolute;top:-5px;width:6px;height:26px;border-radius:4px;background:#171717;border:2px solid #fff;box-shadow:0 2px 6px #0005;left:0;transition:left 1s cubic-bezier(.2,.8,.2,1)}
+.va-scale{display:flex;justify-content:space-between;font-size:12px;color:#777}
+@keyframes vaIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes vaPulse{0%,100%{box-shadow:0 0 0 0 #c94c4c88}50%{box-shadow:0 0 0 9px #c94c4c00}}
+@keyframes vaShine{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.va-alert,.va-ico,.va-fill:after{animation:none!important}}
+</style>
+<div class="va-wrap" id="vaWrap">
+ <div id="vaAlerts"></div>
+ <div class="card va-card" id="vaMeterCard">
+<style>
+#vaMeterCard{padding:18px 16px 16px;border-radius:20px;position:relative;overflow:hidden;background:linear-gradient(180deg,#fffdf8,#fff)}
+#vaMeterCard:before{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#f0c64b26,transparent 65%)}
+#vaMeterCard .mg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
+#vaMeterCard .mg-h h3{margin:0;font-family:Georgia,serif;font-size:17px;color:#3a0c18;white-space:nowrap}
+#vaMeterCard .mg-chip{white-space:nowrap;font-size:12px;font-weight:800;padding:6px 12px;border-radius:99px;display:inline-flex;gap:6px;align-items:center;background:#eee;color:#555}
+#vaMeterCard .mg-chip i{width:8px;height:8px;border-radius:50%;background:currentColor;display:block;animation:mgDot 1.6s infinite}
+#vaMeterCard .mg-chip.g{background:#e6f5ea;color:#1f7a3f}#vaMeterCard .mg-chip.y{background:#fff3d2;color:#8a6508}#vaMeterCard .mg-chip.r{background:#fdeaea;color:#b02a2a}
+#vaMeterCard .mg-gauge{position:relative;margin:6px auto 0;max-width:330px}
+#vaMeterCard .mg-gauge svg{width:100%;display:block;overflow:visible}
+#vaMeterCard .mg-arc{stroke-linecap:butt;transition:stroke-dasharray .9s cubic-bezier(.3,.7,.2,1)}
+#vaMeterCard .mg-needle{transform-origin:110px 108px;transform:rotate(-90deg);transition:transform 1.9s cubic-bezier(.22,1.25,.32,1)}
+#vaMeterCard .mg-glow{filter:drop-shadow(0 0 6px #f0c64baa)}
+#vaMeterCard .mg-num{text-align:center;margin-top:-4px;position:relative}
+#vaMeterCard .mg-val{font-family:Georgia,serif;font-size:clamp(30px,9vw,40px);font-weight:900;letter-spacing:-.5px;line-height:1.1}
+#vaMeterCard .mg-sub{font-size:13px;color:#7a6258;margin-top:4px}
+#vaMeterCard .mg-hd{margin:18px 0 4px;font-size:14px;font-weight:800;color:#3a0c18}
+#vaMeterCard .mg-say{font-size:13px;color:#7a6258;margin-bottom:11px;line-height:1.4}
+#vaMeterCard .mg-say b{color:#2a0a13}
+#vaMeterCard .mg-bar{display:flex;height:22px;border-radius:99px;overflow:hidden;background:#f1ebe0;box-shadow:inset 0 1px 3px #0001}
+#vaMeterCard .mg-bar div{height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1);position:relative}
+#vaMeterCard .mg-bar div:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff66 50%,transparent 70%);transform:translateX(-100%);animation:mgShine 3s infinite}
+#vaMeterCard .mg-rows{display:grid;gap:10px;margin-top:14px}
+#vaMeterCard .mg-r{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;opacity:0;transform:translateX(-10px);transition:opacity .5s ease,transform .5s ease}
+#vaMeterCard.mg-in .mg-r{opacity:1;transform:none}
+#vaMeterCard .mg-r i{width:14px;height:14px;border-radius:5px;display:block}
+#vaMeterCard .mg-r span{font-size:14px;color:#3a2a25;font-weight:600}
+#vaMeterCard .mg-r small{display:block;font-size:11px;color:#9a8478;font-weight:500;margin-top:1px}
+#vaMeterCard .mg-r b{font-size:15px;color:#2a0a13;text-align:right;display:block}
+#vaMeterCard .mg-r em{font-style:normal;font-size:11px;color:#9a8478;display:block;text-align:right;margin-top:1px}
+@keyframes mgDot{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes mgShine{0%,50%{transform:translateX(-100%)}80%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#vaMeterCard .mg-arc,#vaMeterCard .mg-needle,#vaMeterCard .mg-bar div,#vaMeterCard .mg-r{transition:none}#vaMeterCard .mg-bar div:after,#vaMeterCard .mg-chip i{animation:none}}
+</style>
+<div class="mg-h"><h3>Mahine ka Profit Meter</h3><span class="mg-chip" id="mgChip"><i></i><span id="mgChipT">...</span></span></div>
+<div class="mg-gauge"><svg viewBox="0 0 220 130" aria-hidden="true">
+<g><line x1="9.0" y1="108.0" x2="5.0" y2="108.0" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="12.4" y1="81.9" x2="8.6" y2="80.8" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="22.5" y1="57.5" x2="19.1" y2="55.5" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="38.6" y1="36.6" x2="35.8" y2="33.8" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="59.5" y1="20.5" x2="57.5" y2="17.1" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="83.9" y1="10.4" x2="82.8" y2="6.6" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="110.0" y1="7.0" x2="110.0" y2="3.0" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="136.1" y1="10.4" x2="137.2" y2="6.6" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="160.5" y1="20.5" x2="162.5" y2="17.1" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="181.4" y1="36.6" x2="184.2" y2="33.8" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="197.5" y1="57.5" x2="200.9" y2="55.5" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="207.6" y1="81.9" x2="211.4" y2="80.8" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/><line x1="211.0" y1="108.0" x2="215.0" y2="108.0" stroke="#cdbfb2" stroke-width="1.5" stroke-linecap="round"/></g>
+<g id="mgArcs"><path class="mg-arc" data-i="0" d="M22.00 108.00 A88 88 0 0 1 66.00 31.79" fill="none" stroke="#c94c4c" stroke-width="16"/><path class="mg-arc" data-i="1" d="M66.00 31.79 A88 88 0 0 1 154.00 31.79" fill="none" stroke="#e0a92f" stroke-width="16"/><path class="mg-arc" data-i="2" d="M154.00 31.79 A88 88 0 0 1 198.00 108.00" fill="none" stroke="#3f9b55" stroke-width="16"/></g>
+<text x="22" y="126" font-size="11" fill="#b02a2a" font-weight="700" text-anchor="middle">Nuksan</text>
+<text x="110" y="22" font-size="0" fill="#999"></text>
+<text x="198" y="126" font-size="11" fill="#1f7a3f" font-weight="700" text-anchor="middle">Munafa</text>
+<g class="mg-needle mg-glow" id="mgNeedle"><path d="M107 108 L110 38 L113 108 Z" fill="#2B0710"/><circle cx="110" cy="108" r="9" fill="#2B0710"/><circle cx="110" cy="108" r="4" fill="#f0c64b"/></g>
+</svg></div>
+<div class="mg-num"><div class="mg-val" id="mgVal">₹0</div><div class="mg-sub" id="mgSub"></div></div>
+<div class="mg-hd">Kamai ka hisaab: paisa kahan gaya?</div>
+<div class="mg-say" id="mgSay"></div>
+<div class="mg-bar" id="mgBar"></div>
+<div class="mg-rows" id="mgRows"></div>
+</div>
+</div>
+<div class="grid" style="margin-top:12px">
   <span hidden id="todayExpenses"></span><span hidden id="todayPurchases"></span><span hidden id="todaySalary"></span><span hidden id="todayNet"></span>
  </div>
  <div style="margin-top:14px">
@@ -646,6 +720,7 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  </div>
  <div class="section-head"><h2>Monthly snapshot</h2><span class="muted" id="monthLabel"></span></div>
  <div class="card"><div class="row"><div><small class="muted">Sales</small><h2 id="snapSales">₹0</h2></div><div><small class="muted">Expenses + Stock purchases</small><h2 id="snapCosts">₹0</h2></div><div><small class="muted">Estimated surplus</small><h2 id="snapProfit">₹0</h2></div></div><div class="barwrap"><div class="bar" id="profitBar" style="width:0%"></div></div><div class="muted" style="margin-top:8px">Estimated surplus = sales − expenses − stock purchases</div></div>
+ <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Salary reminder</h2><div id="ovDue"></div></div>
  <div class="card" id="ovAttCard" style="margin-top:14px"><div class="section-head" style="margin-top:0"><h2>Staff attendance</h2><span class="muted" id="ovAttCount"></span></div><div class="ovdate"><label for="ovAttDate">Date chuno</label><input id="ovAttDate" type="date"></div><div id="ovAttList"></div></div>
 </section>
 <section id="sale" class="page">
@@ -688,12 +763,114 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  <div class="section-head"><h2>Expense history</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Expense</th><th>Payment</th><th>Amount</th><th></th></tr></thead><tbody id="expenseTable"></tbody></table></div></div>
 </section>
 <section id="records" class="page">
- <div class="section-head"><div><h2>Monthly Records</h2><div class="muted">Each month is counted separately</div></div><input id="recordMonth" type="month" style="max-width:175px" onchange="render()"></div>
- <div class="grid"><div class="card stat"><small>Sales</small><strong id="rSales">₹0</strong></div><div class="card stat"><small>Expenses</small><strong id="rExpenses">₹0</strong></div><div class="card stat"><small>Stock purchases</small><strong id="rPurchases">₹0</strong></div><div class="card stat"><small>Estimated surplus</small><strong id="rProfit">₹0</strong></div></div>
- <div class="section-head"><h2>Weekly surplus</h2><span class="muted">Monday to Sunday · selected month</span></div><div class="card"><div id="weeklyProfitGraph" class="graph-list"></div></div>
-  <div class="grid" style="margin-top:12px"><div class="card stat"><small>Cash sales</small><strong id="rCash">₹0</strong></div><div class="card stat"><small>UPI sales</small><strong id="rUpi">₹0</strong></div><div class="card stat"><small>Pending sales</small><strong id="rPending">₹0</strong></div><div class="card stat"><small>Sales entries</small><strong id="rCount">0</strong></div></div>
- <div class="section-head"><h2>Month-wise archive</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Month</th><th>Sales</th><th>Expenses</th><th>Stock purchase</th><th>Salary</th><th>Estimated surplus</th><th></th></tr></thead><tbody id="monthsTable"></tbody></table></div></div>
- <div class="note">Surplus is a simple cash-basis estimate: sales minus recorded expenses, stock purchases and salary payments. It does not value remaining stock or calculate food cost of items sold. Previous months stay saved; download backups regularly.</div>
+<style>
+#vaRec{--mr:#4a0f1f;--mr2:#2B0710;--gd:#f0c64b;--gd2:#d6aa35;--gr:#2f9a52;--rd:#c94c4c}
+#vaRec .vr-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 2px 12px}
+#vaRec .vr-sec h2{font-family:Georgia,serif;font-size:21px;margin:0;color:#3a0c18}
+#vaRec .vr-sec span{font-size:12px;color:#8a6f64}
+#vaRec .vr-hero{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 18px;color:#fff;background:radial-gradient(circle at 85% -10%,#8a2540 0,transparent 55%),linear-gradient(145deg,#2B0710,#5a1226 70%,#6d1a30);border:1px solid #7b3447;box-shadow:0 14px 34px #2b071040}
+#vaRec .vr-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#f0c64b1c 50%,transparent 65%);transform:translateX(-120%);animation:vrSheen 5s ease-in-out infinite}
+#vaRec .vr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
+#vaRec .vr-chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;padding:7px 13px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff40}
+#vaRec .vr-chip i{width:9px;height:9px;border-radius:50%;background:#aaa;display:block}
+#vaRec .vr-chip.g i{background:#4fd07a;box-shadow:0 0 0 0 #4fd07a99;animation:vrPulseG 1.8s infinite}
+#vaRec .vr-chip.r i{background:#ff6b6b;box-shadow:0 0 0 0 #ff6b6b99;animation:vrPulseG 1.4s infinite}
+#vaRec .vr-mlabel{font-size:13px;color:#f0c64b;font-weight:700}
+#vaRec .vr-k{margin-top:16px;font-size:14px;color:#e8d5d9;position:relative}
+#vaRec .vr-big{font-family:Georgia,serif;font-size:clamp(34px,10vw,46px);font-weight:900;line-height:1.1;margin-top:4px;color:#f6d77a;letter-spacing:-.5px;position:relative;text-shadow:0 2px 14px #0006}
+#vaRec .vr-big.neg{color:#ff9d9d}
+#vaRec .vr-sub{margin-top:6px;font-size:13px;color:#dcc6cb;line-height:1.45;position:relative}
+#vaRec .vr-donutrow{display:flex;align-items:center;gap:16px;margin-top:18px;position:relative}
+#vaRec .vr-donut{position:relative;width:138px;height:138px;flex:none}
+#vaRec .vr-donut svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 12px #0005)}
+#vaRec .vr-seg{transition:stroke-dasharray 1.3s cubic-bezier(.2,.8,.2,1)}
+#vaRec .vr-dc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#vaRec .vr-dc b{font-size:21px;font-family:Georgia,serif;color:#fff}
+#vaRec .vr-dc small{font-size:11px;color:#e3cdd2;margin-top:1px}
+#vaRec .vr-legend{flex:1;min-width:0;display:grid;gap:9px}
+#vaRec .vr-li{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:13px}
+#vaRec .vr-li i{width:12px;height:12px;border-radius:4px;display:block}
+#vaRec .vr-li span{color:#f3e6e8}
+#vaRec .vr-li b{color:#fff;font-size:13px;text-align:right}
+#vaRec .vr-li em{display:block;font-style:normal;font-size:11px;color:#cdb0b6;text-align:right}
+#vaRec .vr-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+#vaRec .vr-st{position:relative;overflow:hidden;background:#fff;border:1px solid #eadfd3;border-radius:18px;padding:15px 14px 14px;box-shadow:0 8px 22px #3a0c180f}
+#vaRec .vr-st:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,#d6aa35)}
+#vaRec .vr-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,#d6aa35) 16%,#fff);color:var(--c,#d6aa35)}
+#vaRec .vr-ico svg{width:19px;height:19px}
+#vaRec .vr-st small{display:block;margin-top:10px;font-size:13px;color:#7a6258;font-weight:650}
+#vaRec .vr-st strong{display:block;margin-top:3px;font-size:22px;color:#2a0a13;letter-spacing:-.5px;font-weight:800}
+#vaRec .vr-box{background:#fff;border:1px solid #eadfd3;border-radius:18px;padding:16px;box-shadow:0 8px 22px #3a0c180f}
+#vaRec .vr-pay{display:flex;height:20px;border-radius:99px;overflow:hidden;background:#f1ebe0}
+#vaRec .vr-pay div{height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+#vaRec .vr-pays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#vaRec .vr-pays div{font-size:12px;color:#7a6258}
+#vaRec .vr-pays i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#vaRec .vr-pays strong{display:block;font-size:16px;color:#2a0a13;margin-top:3px}
+#vaRec .vr-ent{margin-top:14px;padding-top:12px;border-top:1px dashed #e4d6c8;display:flex;justify-content:space-between;font-size:13px;color:#7a6258}
+#vaRec .vr-ent b{color:#2a0a13}
+#vaRec .vr-weeks{display:grid;gap:16px}
+#vaRec .vr-wk .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#vaRec .vr-wk .t b{font-size:14px;color:#2a0a13}
+#vaRec .vr-wk .t small{display:block;font-size:11px;color:#8a6f64;font-weight:500;margin-top:1px}
+#vaRec .vr-wk .v{font-size:15px;font-weight:800}
+#vaRec .vr-wk .v.p{color:#237a42}#vaRec .vr-wk .v.n{color:#c0392b}
+#vaRec .vr-wk .tr{height:14px;background:#f1ebe0;border-radius:99px;overflow:hidden;margin-top:7px}
+#vaRec .vr-wk .f{height:100%;width:0;border-radius:99px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+#vaRec .vr-wk .f.p{background:linear-gradient(90deg,#2f9a52,#7fd89a)}
+#vaRec .vr-wk .f.n{background:linear-gradient(90deg,#c94c4c,#f19a9a)}
+#vaRec .vr-tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px}
+#vaRec .vr-tag.n{background:#fdecec;color:#b02a2a}#vaRec .vr-tag.p{background:#e8f5ec;color:#237a42}
+#vaRec .vr-months{display:grid;gap:12px}
+#vaRec .vr-mc{background:#fff;border:1px solid #eadfd3;border-radius:18px;padding:15px;box-shadow:0 8px 22px #3a0c180f}
+#vaRec .vr-mh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#vaRec .vr-mh b{font-family:Georgia,serif;font-size:17px;color:#3a0c18}
+#vaRec .vr-del{width:36px;height:36px;border-radius:11px;background:#fbeeea;color:#c0392b;font-size:18px;line-height:1;display:grid;place-items:center}
+#vaRec .vr-mp{font-size:24px;font-weight:800;margin:8px 0 2px;letter-spacing:-.5px}
+#vaRec .vr-mp.p{color:#237a42}#vaRec .vr-mp.n{color:#c0392b}
+#vaRec .vr-mm{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 8px;margin-top:12px;padding-top:12px;border-top:1px dashed #e4d6c8}
+#vaRec .vr-mm div{font-size:12px;color:#8a6f64}
+#vaRec .vr-mm strong{display:block;font-size:14px;color:#2a0a13;margin-top:2px}
+#vaRec .vr-r{opacity:0;transform:translateY(14px)}
+#vaRec.vr-go .vr-r{animation:vrUp .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes vrUp{to{opacity:1;transform:none}}
+@keyframes vrSheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@keyframes vrPulseG{0%,100%{box-shadow:0 0 0 0 #ffffff55}50%{box-shadow:0 0 0 7px #ffffff00}}
+@media(max-width:360px){#vaRec .vr-donutrow{flex-direction:column;align-items:stretch}#vaRec .vr-donut{margin:auto}}
+@media(prefers-reduced-motion:reduce){#vaRec .vr-r{opacity:1;transform:none}#vaRec.vr-go .vr-r{animation:none}#vaRec .vr-hero:before,#vaRec .vr-chip i{animation:none!important}#vaRec .vr-seg,#vaRec .vr-pay div,#vaRec .vr-wk .f{transition:none}}
+</style>
+ <div class="section-head"><div><h2>Monthly Records</h2><div class="muted">Mahine ka poora hisaab</div></div><input id="recordMonth" type="month" style="max-width:175px" onchange="render()"></div>
+<div id="vaRec">
+ <div class="vr-hero vr-r" style="--i:0">
+  <div class="vr-top"><span class="vr-chip" id="vrChip"><i></i><span id="vrChipT">...</span></span><span class="vr-mlabel" id="vrMonth"></span></div>
+  <div class="vr-k">Is mahine ka bacha hua paisa</div>
+  <div class="vr-big" id="vrProfit">₹0</div>
+  <div class="vr-sub" id="vrSub"></div>
+  <div class="vr-donutrow">
+   <div class="vr-donut"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="52" fill="none" stroke="#ffffff1a" stroke-width="20"/><g id="vrSegs" transform="rotate(-90 70 70)"></g></svg><div class="vr-dc"><b id="vrDcMain">0%</b><small id="vrDcSub">bacha</small></div></div>
+   <div class="vr-legend" id="vrLegend"></div>
+  </div>
+ </div>
+ <div class="vr-grid">
+  <div class="vr-st vr-r" style="--c:#2f9a52;--i:1"><div class="vr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10M7 9h10M9 5c4 0 6 2 6 4s-2 4-6 4H7l8 6"/></svg></div><small>Kamai (Sales)</small><strong id="rSales">₹0</strong></div>
+  <div class="vr-st vr-r" style="--c:#d6aa35;--i:2"><div class="vr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16M8 15h3"/></svg></div><small>Kharcha (Expenses)</small><strong id="rExpenses">₹0</strong></div>
+  <div class="vr-st vr-r" style="--c:#8a1f3d;--i:3"><div class="vr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></div><small>Stock khareedi</small><strong id="rPurchases">₹0</strong></div>
+  <div class="vr-st vr-r" style="--c:#c97b4a;--i:4"><div class="vr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/></svg></div><small>Staff salary</small><strong id="rSalary">₹0</strong></div>
+ </div>
+ <span hidden id="rProfit"></span>
+ <div class="vr-sec"><h2>Paisa kaise aaya</h2><span>Cash / UPI / Baaki</span></div>
+ <div class="vr-box vr-r" style="--i:5">
+  <div class="vr-pay"><div id="vrPayC" style="background:linear-gradient(90deg,#b88918,#f0c64b)"></div><div id="vrPayU" style="background:linear-gradient(90deg,#5a1226,#9b2f4c)"></div><div id="vrPayP" style="background:#c9c2b6"></div></div>
+  <div class="vr-pays"><div><i style="background:#d6aa35"></i>Cash<strong id="rCash">₹0</strong></div><div><i style="background:#7a1a36"></i>UPI<strong id="rUpi">₹0</strong></div><div><i style="background:#c9c2b6"></i>Baaki (Pending)<strong id="rPending">₹0</strong></div></div>
+  <div class="vr-ent"><span>Total bill entries</span><b id="rCount">0</b></div>
+ </div>
+ <div class="vr-sec"><h2>Hafta-wise munafa</h2><span>Somvar se Ravivar</span></div>
+ <div class="vr-box vr-r" style="--i:6"><div id="weeklyProfitGraph" class="vr-weeks"></div></div>
+ <div class="vr-sec"><h2>Mahine-wise record</h2><span>Purane mahine save</span></div>
+ <div id="vrMonths" class="vr-months"></div>
+ <div style="display:none"><table><tbody id="monthsTable"></tbody></table></div>
+ <div class="note" style="margin-top:16px">Surplus ek simple andaza hai: kamai minus kharcha, stock khareedi aur salary. Bacha hua stock ya khaane ki cost isme count nahi hoti. Backup regularly download karte raho.</div>
+</div>
 </section>
 <section id="salary" class="page">
  <div class="section-head"><div><h2>Salary & Staff</h2><div class="muted">Manage staff details, salary and daily attendance</div></div></div>
@@ -701,8 +878,11 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  <div class="two">
   <div class="card"><h3 style="margin-top:0">Add staff member</h3>
    <div class="field"><label>Staff / worker name</label><input id="staffName" placeholder="Enter staff name"></div>
-   <div class="field"><label>Monthly salary (₹)</label><input id="staffSalary" type="number" min="0" placeholder="Monthly salary"></div>
-   <button class="primary" style="width:100%" onclick="addStaff()">Add staff</button>
+   <div class="formgrid"><div class="field"><label>Salary kab dete ho?</label><select id="staffCycle" onchange="cycleUI()"><option value="monthly">Har mahine</option><option value="weekly">Har hafte</option></select></div><div class="field"><label>Salary (₹) <span id="cycleUnit">per mahina</span></label><input id="staffSalary" type="number" min="0"></div></div>
+   <div class="field" id="monthDayBox"><label>Mahine ki kis tareekh ko (1-31)</label><input id="staffMonthDay" type="number" min="1" max="31" value="1"></div>
+   <div class="field" id="weekDayBox" hidden><label>Hafte ke kis din</label><select id="staffWeekDay"><option value="1">Somvar</option><option value="2">Mangalvar</option><option value="3">Budhvar</option><option value="4">Guruvar</option><option value="5">Shukravar</option><option value="6">Shanivar</option><option value="0">Ravivar</option></select></div>
+   <div class="formgrid"><div class="field"><label>Hisaab kab se</label><input id="staffFrom" type="date"></div><div class="field"><label>Pehle ka baaki (₹)</label><input id="staffOpening" type="number" placeholder="0"></div></div>
+   <button class="primary" style="width:100%" id="staffSaveBtn" onclick="addStaff()">Add staff</button>
   </div>
   <div class="card"><h3 style="margin-top:0">Record salary payment</h3>
    <div class="field"><label>Staff member</label><select id="salaryStaff"></select></div>
@@ -711,9 +891,10 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
    <button class="primary" style="width:100%" onclick="paySalary()">Save salary payment</button>
   </div>
  </div>
+ <div class="section-head"><h2>Kisko salary deni hai</h2></div><div class="card" id="dueList"></div>
  <div class="section-head"><h2>Mark attendance</h2></div>
  <div class="card"><div class="formgrid"><div class="field"><label>Staff member</label><select id="attendanceStaff"></select></div><div class="field"><label>Date</label><input id="attendanceDate" type="date"></div><div class="field"><label>Attendance</label><select id="attendanceStatus"><option>Present</option><option>Absent</option></select></div><div class="field" style="align-self:end"><button class="primary" style="width:100%" onclick="markAttendance()">Save attendance</button></div></div></div>
- <div class="section-head"><h2>Staff list & salary history</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Staff</th><th>Monthly salary</th><th>Paid this month</th><th>Balance due</th><th></th></tr></thead><tbody id="staffTable"></tbody></table></div></div>
+ <div class="section-head"><h2>Staff list & salary history</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Staff</th><th>Salary</th><th>Agli payday</th><th>Baaki / advance</th><th></th></tr></thead><tbody id="staffTable"></tbody></table></div></div>
  <div class="section-head"><h2>Attendance records</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Staff</th><th>Status</th><th></th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div>
  <div class="section-head"><h2>Salary payment history</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Staff</th><th>Payment</th><th>Amount</th><th></th></tr></thead><tbody id="salaryTable"></tbody></table></div></div>
 </section>
@@ -883,7 +1064,31 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 function opts(el,arr,placeholder){let e=document.getElementById(el);if(!e)return;e.innerHTML=(placeholder?'<option value="">'+placeholder+'</option>':'')+arr.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function addSale(){let amount=Number(saleAmount.value),date=parseDateInput(saleDate.value);if(!saleAmount.value||amount<=0)return toast('Please enter a valid daily sales amount');if(!date)return toast('Please select a valid sale date');db.sales.push({id:uid(),date,item:'Daily sales',qty:1,amount,method:saleMethod.value});if(!save()){db.sales.pop();return;}saleAmount.value='';saleDate.value=today();toast('Daily sales saved successfully')}
-function addStaff(){let name=staffName.value.trim(),salary=Number(staffSalary.value);if(!name||!staffSalary.value||!Number.isFinite(salary)||salary<=0)return toast('Enter staff name and a salary greater than zero');db.staff.push({id:uid(),name,salary});staffName.value='';staffSalary.value='';if(!save())return;toast('Staff member added')}
+let editStaffId=null;
+const DAYS=['Ravivar','Somvar','Mangalvar','Budhvar','Guruvar','Shukravar','Shanivar'];
+const el=id=>document.getElementById(id);
+function cycleUI(){const w=el('staffCycle').value==='weekly';el('weekDayBox').hidden=!w;el('monthDayBox').hidden=w;el('cycleUnit').textContent=w?'per hafta':'per mahina'}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function isPayday(st,d){if(st.cycle==='weekly')return d.getDay()===st.payDay;const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()===Math.min(st.payDay,last)}
+function salaryInfo(st){const now=today(),from=st.from||now;let d=new Date(from+'T00:00:00'),count=0;
+ while(ymd(d)<=now){if(isPayday(st,d))count++;d.setDate(d.getDate()+1)}
+ d=new Date(now+'T00:00:00');do{d.setDate(d.getDate()+1)}while(!isPayday(st,d)||ymd(d)<from);
+ const paid=sum(db.salaryPayments.filter(x=>x.staffId===st.id&&x.date>=from),'amount');
+ return {due:(st.opening||0)+count*st.salary-paid,next:ymd(d),days:Math.round((d-new Date(now+'T00:00:00'))/864e5)}}
+function monthSalary(st){if(st.cycle!=='weekly')return +st.salary||0;const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),1);let c=0;while(d.getMonth()===n.getMonth()){if(d.getDay()===st.payDay)c++;d.setDate(d.getDate()+1)}return c*st.salary}
+function cycleText(st){return st.cycle==='weekly'?'Har '+DAYS[st.payDay]:'Har mahine '+st.payDay+' tareekh'}
+function renderDue(){const rows=db.staff.map(st=>({st,...salaryInfo(st)})).filter(r=>r.due>0||r.days<=2).sort((a,b)=>b.due-a.due||a.days-b.days);
+ const html=rows.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0"><div><b>${esc(r.st.name)}</b><div class="muted">${r.due>0?'Abhi dena hai '+money(r.due):r.days+' din me '+money(Math.max(0,r.st.salary+r.due))+' dena hoga'}</div></div>${r.due>0?`<button class="primary" onclick="quickPay('${r.st.id}')">Pay</button>`:''}</div>`).join('')||'<div class="muted">Abhi kisi ki salary baaki nahi hai.</div>';
+ ['dueList','ovDue'].forEach(id=>{if(el(id))el(id).innerHTML=html})}
+function quickPay(id){go('salary');salaryStaff.value=id;salaryAmount.value=salaryInfo(db.staff.find(x=>x.id===id)).due;salaryDate.value=today();salaryAmount.scrollIntoView({block:'center'})}
+function editStaff(id){const st=db.staff.find(x=>x.id===id);editStaffId=id;staffName.value=st.name;staffSalary.value=st.salary;el('staffCycle').value=st.cycle;el(st.cycle==='weekly'?'staffWeekDay':'staffMonthDay').value=st.payDay;el('staffFrom').value=st.from;el('staffOpening').value=st.opening||'';cycleUI();el('staffSaveBtn').textContent='Save changes';staffName.scrollIntoView({block:'center'})}
+function addStaff(){const name=staffName.value.trim(),salary=Number(staffSalary.value),cycle=el('staffCycle').value,payDay=Number(el(cycle==='weekly'?'staffWeekDay':'staffMonthDay').value);
+ if(!name||!(salary>0))return toast('Enter staff name and a salary greater than zero');
+ if(cycle==='monthly'&&!(Number.isInteger(payDay)&&payDay>=1&&payDay<=31))return toast('Tareekh 1 se 31 ke beech daalo');
+ const data={name,salary,cycle,payDay,from:el('staffFrom').value||today(),opening:Number(el('staffOpening').value)||0};
+ const old=db.staff.find(x=>x.id===editStaffId);if(old)Object.assign(old,data);else db.staff.push({id:uid(),...data});
+ if(!save())return;toast(old?'Staff updated':'Staff member added');
+ editStaffId=null;['staffName','staffSalary','staffFrom','staffOpening'].forEach(i=>el(i).value='');el('staffSaveBtn').textContent='Add staff'}
 function paySalary(){let staff=db.staff.find(x=>x.id===salaryStaff.value),amount=Number(salaryAmount.value),date=salaryDate.value||today();if(!staff)return toast('Add/select staff member');if(!salaryAmount.value||amount<=0)return toast('Enter salary amount');if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast('Select a valid payment date');db.salaryPayments.push({id:uid(),staffId:staff.id,staffName:staff.name,amount,date,method:salaryMethod.value});salaryAmount.value='';salaryDate.value=today();if(!save())return;toast('Salary payment saved')}
 function markAttendance(){let staff=db.staff.find(x=>x.id===attendanceStaff.value),date=attendanceDate.value||today();if(!staff)return toast('Add/select staff member');let old=db.attendance.find(x=>x.staffId===staff.id&&x.date===date);if(old)old.status=attendanceStatus.value;else db.attendance.push({id:uid(),staffId:staff.id,staffName:staff.name,date,status:attendanceStatus.value});if(!save())return;toast('Attendance saved')}
 function barGraph(el,items){let node=document.getElementById(el);if(!node)return;let max=Math.max(1,...items.map(x=>Math.abs(Number(x.value)||0)));node.innerHTML=items.length?items.map(x=>`<div class="graph-row"><span>${esc(x.label)}</span><div class="graph-track"><div class="graph-fill" style="width:${Math.max(0,Math.min(100,Math.abs(x.value)/max*100))}%;${x.color?`background:${x.color}`:''}"></div></div><span class="graph-value">${x.money===false?(x.value||0):money(x.value)}</span></div>`).join(''):'<div class="graph-empty">No data recorded yet.</div>'}
@@ -968,7 +1173,7 @@ async function restore(ev){
  }
  finally{input.value='';}
 }
-function render(){let now=today(),m=monthOf(now),d=totals(m),td=db.sales.filter(x=>x.date===now),todayTotal=sum(td,'amount');
+function render(){db.staff.forEach(x=>{if(!x.cycle){x.cycle='monthly';x.payDay=1;x.from=today();x.opening=0}});renderDue();let now=today(),m=monthOf(now),d=totals(m),td=db.sales.filter(x=>x.date===now),todayTotal=sum(td,'amount');
  headerMonth.textContent=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});todayLabel.textContent=new Date(now+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});monthLabel.textContent=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
  todaySales.textContent=money(todayTotal);monthSales.textContent=money(d.sales);cashBalance.textContent=money((Number(db.opening.cash)||0)+d.cashSales-d.cashOut);upiBalance.textContent=money((Number(db.opening.upi)||0)+d.upiSales-d.upiOut);todayCount.textContent=td.length+' entries';
  const dayExpenses=sum(db.expenses.filter(x=>x.date===now),'amount'),dayPurchases=sum(db.purchases.filter(x=>x.date===now),'cost'),daySalary=sum((db.salaryPayments||[]).filter(x=>x.date===now),'amount');
@@ -979,7 +1184,7 @@ function render(){let now=today(),m=monthOf(now),d=totals(m),td=db.sales.filter(
  todayActivity.innerHTML=td.length?`<div style="overflow:auto"><table><tbody>${td.slice(-5).reverse().map(x=>`<tr><td>${esc(x.item)} × ${x.qty}</td><td>${x.method}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table></div>`:'No daily sales recorded yet.';
  snapSales.textContent=money(d.sales);snapCosts.textContent=money(d.expenses+d.purchases+d.salaries);snapProfit.textContent=money(d.profit);profitBar.style.width=(d.sales>0?Math.max(0,Math.min(100,d.profit/d.sales*100)):0)+'%';
  salePageTotal.textContent=money(todayTotal);document.getElementById('todayCashReceived').textContent=money(sum(td.filter(x=>x.method==='Cash'),'amount'));document.getElementById('todayUpiReceived').textContent=money(sum(td.filter(x=>x.method==='UPI'),'amount'));document.getElementById('todayPending').textContent=money(sum(td.filter(x=>x.method==='Pending'),'amount'));document.getElementById('todayActualReceived').textContent=money(sum(td.filter(x=>x.method==='Cash'),'amount')+sum(td.filter(x=>x.method==='UPI'),'amount'));saleBreakdown.textContent=`Cash ${money(sum(td.filter(x=>x.method==='Cash'),'amount'))} · UPI ${money(sum(td.filter(x=>x.method==='UPI'),'amount'))} · Pending ${money(sum(td.filter(x=>x.method==='Pending'),'amount'))}`;
- let selected=recordMonth.value||m;recordMonth.value=selected;let rd=totals(selected);rSales.textContent=money(rd.sales);rExpenses.textContent=money(rd.expenses);rPurchases.textContent=money(rd.purchases);rProfit.textContent=money(rd.profit);rCash.textContent=money(rd.cashSales);rUpi.textContent=money(rd.upiSales);rPending.textContent=money(rd.pending);rCount.textContent=rd.sales.length;
+ let selected=recordMonth.value||m;recordMonth.value=selected;let rd=totals(selected);rSales.textContent=money(rd.sales);rExpenses.textContent=money(rd.expenses);rPurchases.textContent=money(rd.purchases);rProfit.textContent=money(rd.profit);rCash.textContent=money(rd.cashSales);rUpi.textContent=money(rd.upiSales);rPending.textContent=money(rd.pending);rCount.textContent=monthData(selected).sales.length;
  cashIn.textContent=money(d.cashSales);upiIn.textContent=money(d.upiSales);cashOut.textContent=money(d.cashOut);upiOut.textContent=money(d.upiOut);cashNet.textContent=money((Number(db.opening.cash)||0)+d.cashSales-d.cashOut);upiNet.textContent=money((Number(db.opening.upi)||0)+d.upiSales-d.upiOut);
  opts('stockItem',db.stock);opts('menuStockLink',db.stock,'No stock link');if(liveStockList){let stocks=stockTotals();liveStockList.innerHTML=stocks.length?stocks.map(x=>`<div class="stock-card"><small>${esc(x.name)}</small><br><strong class="${x.qty<=2?'stock-low':''}">${Number(x.qty.toFixed(2))} ${esc(x.unit||'units')}</strong><div class="muted">${x.qty<=2?'Low stock · check purchase':'Available'}</div></div>`).join(''):'<div class="muted">Add purchases to begin tracking stock.</div>';}
  let sales=monthData(selected).sales.slice().reverse();salesTable.innerHTML=sales.length?sales.map(x=>`<tr><td>${x.date}</td><td>${esc(x.item)}</td><td>${x.qty}</td><td>${x.method}</td><td>${money(x.amount)}</td><td style="white-space:nowrap"><button class="rcpt-btn" onclick="showReceipt('${x.id}')">Receipt</button> <button class="danger" onclick="removeEntry('sales','${x.id}')">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No daily sales recorded for this month</td></tr>';
@@ -1004,7 +1209,7 @@ function renderExtras(){
  };
  fillSelect('salaryStaff');fillSelect('attendanceStaff');
  const staffTotals=names.map(st=>({st,paid:sum(monthSalaryRows.filter(x=>x.staffId===st.id),'amount')}));
- const st=document.getElementById('staffTable');if(st)st.innerHTML=staffTotals.length?staffTotals.map(({st,paid})=>`<tr><td>${esc(st.name)}</td><td>${money(st.salary)}</td><td>${money(paid)}</td><td>${money(Math.max(0,st.salary-paid))}</td><td><button class="danger" onclick="removeEntry('staff','${st.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No staff added yet</td></tr>';
+ const st=document.getElementById('staffTable');if(st)st.innerHTML=db.staff.map(x=>{const i=salaryInfo(x);return `<tr><td>${esc(x.name)}</td><td>${money(x.salary)}<div class="muted">${cycleText(x)}</div></td><td>${i.next}</td><td>${i.due<0?'Advance '+money(-i.due):money(i.due)}</td><td><button class="primary" onclick="editStaff('${x.id}')">Edit</button> <button class="danger" onclick="removeEntry('staff','${x.id}')">Delete</button></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No staff added yet</td></tr>';
  const at=document.getElementById('attendanceTable');if(at)at.innerHTML=(db.attendance||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(x.staffName)}</td><td>${x.status}</td><td><button class="danger" onclick="removeEntry('attendance','${x.id}')">×</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No attendance records yet</td></tr>';
  const sal=document.getElementById('salaryTable');if(sal)sal.innerHTML=(db.salaryPayments||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(x.staffName)}</td><td>${x.method}</td><td>${money(x.amount)}</td><td><button class="danger" onclick="removeEntry('salaryPayments','${x.id}')">×</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No salary payments yet</td></tr>';
  const daily={};monthSalesRows.forEach(x=>daily[x.date]=(daily[x.date]||0)+Number(x.amount||0));
@@ -1050,7 +1255,7 @@ function renderExtras(){
   const key=monday.getFullYear()+'-'+String(monday.getMonth()+1).padStart(2,'0')+'-'+String(monday.getDate()).padStart(2,'0');
   weeks[key]=(weeks[key]||0)+x.delta;
  });
- barGraph('weeklyProfitGraph',Object.keys(weeks).sort().map((d,i)=>({label:'Week '+(i+1),value:weeks[d]})));
+ barGraph('weeklyProfitGraph',Object.keys(weeks).sort().map((d,i)=>({label:'Week '+(i+1),value:weeks[d],color:weeks[d]<0?'#c94c4c':''})));
  const att=document.getElementById('staffAttendanceGraphs');if(att)att.innerHTML=names.length?names.map(st=>{let rows=(db.attendance||[]).filter(x=>x.staffId===st.id&&monthOf(x.date)===month),present=rows.filter(x=>x.status==='Present').length,absent=rows.filter(x=>x.status==='Absent').length;return `<div class="card"><b>${esc(st.name)}</b><div class="muted" style="margin:8px 0">Attendance this month</div><div class="att-chart"><div class="att-col"><div class="att-up" style="height:${Math.max(3,present/Math.max(1,rows.length)*48)}px"></div><small>Present ${present}</small></div><div class="att-col"><div class="att-down" style="height:${Math.max(3,absent/Math.max(1,rows.length)*48)}px"></div><small>Absent ${absent}</small></div></div><div class="muted" style="margin-top:20px">${rows.length} attendance entries · present moves up, absent moves down</div></div>`}).join(''):'<div class="card muted">Add staff to see attendance graphs.</div>';
 }
 
@@ -1640,10 +1845,10 @@ function cash(){
 /* ---------- Salary & Staff ---------- */
 function sal(){
  const m=monthOf(today()),S=db.staff||[],P=db.salaryPayments||[],A=db.attendance||[];
- const rows=S.map(s=>{const paid=sum(P.filter(x=>x.staffId===s.id&&monthOf(x.date)===m),'amount'),sl=+s.salary||0,at=A.filter(x=>x.staffId===s.id&&monthOf(x.date)===m);
-  return {s,paid,sl,due:Math.max(0,sl-paid),p:at.filter(x=>x.status==='Present').length,a:at.filter(x=>x.status==='Absent').length}});
+ const rows=S.map(s=>{const paid=sum(P.filter(x=>x.staffId===s.id&&monthOf(x.date)===m),'amount'),sl=monthSalary(s),at=A.filter(x=>x.staffId===s.id&&monthOf(x.date)===m);
+  return {s,paid,sl,due:Math.max(0,salaryInfo(s).due),p:at.filter(x=>x.status==='Present').length,a:at.filter(x=>x.status==='Absent').length}});
  const T=sum(rows,'sl'),Pd=sum(rows,'paid'),pc=T?Math.min(100,Pd/T*100):0;
- const head='<div class="bz-sum"><div class="t"><div><small>Kul salary</small>'+N(T)+'</div><div><small>Di gayi</small>'+N(Pd,'#7fe0a4')+'</div><div><small>Baaki</small>'+N(Math.max(0,T-Pd),'#F4D9A0')+'</div></div><div class="bz-pb"><i style="width:'+pc.toFixed(1)+'%"></i></div><div style="font-size:12px;color:#e9e1d0;margin-top:8px">Is mahine '+Math.round(pc)+'% salary di ja chuki hai</div></div>';
+ const head='<div class="bz-sum"><div class="t"><div><small>Kul salary</small>'+N(T)+'</div><div><small>Di gayi</small>'+N(Pd,'#7fe0a4')+'</div><div><small>Baaki</small>'+N(sum(rows,'due'),'#F4D9A0')+'</div></div><div class="bz-pb"><i style="width:'+pc.toFixed(1)+'%"></i></div><div style="font-size:12px;color:#e9e1d0;margin-top:8px">Is mahine '+Math.round(pc)+'% salary di ja chuki hai</div></div>';
  const cards=rows.length?rows.map((r,i)=>{const p=r.sl?Math.min(1,r.paid/r.sl):0,full=r.sl>0&&r.paid>=r.sl,col=full?'#2F9E5B':r.paid>0?'#C8962B':'#D9534F';
   const chip=full?['Salary poori','#E3F5EA','#1d7a45']:r.paid>0?['Kuch baaki','#FBF0D5','#8a6410']:['Abhi baaki','#FBE4E1','#a63a2e'],tot=r.p+r.a;
   const ini=esc(r.s.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?');
@@ -1740,7 +1945,7 @@ function askConfirm(msg,onYes){
 <script type="module" id="cloud-js">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 window.__cloudStarted=true;
 
@@ -1788,11 +1993,21 @@ function start(){
   try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
   catch(e){fs=getFirestore(app)}
 
-  /* ---- 7-day trial + lifetime payment (no Cloud Functions; enforced by Firestore rules) ---- */
+  /* ---- 90-day trial + selectable paid plans + manual block control ---- */
   const ADMIN_EMAIL='farooqpeerzade57@gmail.com';
-  const TRIAL_DAYS=7,DAY_MS=86400000;
-  const tsMs=t=>t&&t.toMillis?t.toMillis():0;
-  const daysLeftOf=d=>Math.max(0,Math.ceil((tsMs(d.trialStartedAt)+TRIAL_DAYS*DAY_MS-Date.now())/DAY_MS));
+  const TRIAL_DAYS=90,DAY_MS=86400000;
+  const tsMs=t=>t&&typeof t.toMillis==='function'?t.toMillis():(typeof t==='number'?t:0);
+  const expiryMs=d=>d.status==='paid'?tsMs(d.paidUntil):tsMs(d.trialStartedAt)+TRIAL_DAYS*DAY_MS;
+  const daysLeftOf=d=>Math.max(0,Math.ceil((expiryMs(d)-Date.now())/DAY_MS));
+  function clientAccessState(d){
+    if(d.status==='blocked')return {allowed:false,status:'blocked',daysLeft:0};
+    if(d.status==='paid'){
+      const left=daysLeftOf(d);
+      return left>0?{allowed:true,status:'paid',daysLeft:left}:{allowed:false,status:'expired',daysLeft:0};
+    }
+    const left=daysLeftOf(d);
+    return left>0?{allowed:true,status:'trial',daysLeft:left}:{allowed:false,status:'expired',daysLeft:0};
+  }
   async function callEnsureAccess(){
     const email=String(user.email||'').toLowerCase();
     if(email===ADMIN_EMAIL)return {data:{allowed:true,isAdmin:true,status:'owner',daysLeft:0}};
@@ -1803,23 +2018,32 @@ function start(){
       snap=await getDocFromServer(ref);
     }
     const d=snap.data()||{};
-    if(d.status==='paid')return {data:{allowed:true,isAdmin:false,status:'paid',daysLeft:0}};
-    if(d.status==='blocked')return {data:{allowed:false,isAdmin:false,status:'blocked',daysLeft:0}};
-    const left=daysLeftOf(d);
-    if(left<=0)return {data:{allowed:false,isAdmin:false,status:'expired',daysLeft:0}};
-    return {data:{allowed:true,isAdmin:false,status:'trial',daysLeft:left}};
+    return {data:{...clientAccessState(d),isAdmin:false,paidPlan:d.paidPlan||null,paidUntil:d.paidUntil||null}};
   }
   async function callAdminClients(){
     const snap=await getDocsFromServer(collection(fs,'licenses'));
-    const clients=snap.docs.map(x=>{const d=x.data();return {uid:x.id,email:d.email||'',status:d.status||'trial',daysLeft:d.status==='trial'?daysLeftOf(d):0,_c:tsMs(d.createdAt)}});
+    const clients=snap.docs.map(x=>{
+      const d=x.data();
+      const state=clientAccessState(d);
+      return {uid:x.id,email:d.email||'',status:d.status||'trial',effectiveStatus:state.status,daysLeft:state.daysLeft,paidPlan:d.paidPlan||'',paidAt:d.paidAt||null,paidUntil:d.paidUntil||null,trialStartedAt:d.trialStartedAt||null,blockedFromStatus:d.blockedFromStatus||'trial',_c:tsMs(d.createdAt)};
+    });
     clients.sort((a,b)=>b._c-a._c);
     return {data:{clients}};
   }
   async function callSetClientStatus(o){
-    const upd={status:o.status,updatedAt:serverTimestamp()};
-    if(o.status==='paid')upd.paidAt=serverTimestamp();
-    if(o.status==='trial')upd.trialStartedAt=serverTimestamp();
-    await setDoc(doc(fs,'licenses',o.uid),upd,{merge:true});
+    const ref=doc(fs,'licenses',o.uid);
+    const upd={updatedAt:serverTimestamp()};
+    if(o.status==='paid'){
+      const days=o.days===30?30:90;
+      upd.status='paid';upd.paidPlan=days===30?'monthly':'90-days';
+      upd.paidAt=serverTimestamp();upd.paidUntil=Timestamp.fromMillis(Date.now()+days*DAY_MS);
+      upd.blockedFromStatus=null;
+    }else if(o.status==='blocked'){
+      upd.status='blocked';upd.blockedFromStatus=o.previousStatus||'trial';
+    }else if(o.status==='unblock'){
+      upd.status=o.restoreStatus||'trial';upd.blockedFromStatus=null;
+    }
+    await setDoc(ref,upd,{merge:true});
     return {data:{success:true}};
   }
 
@@ -1924,7 +2148,7 @@ function start(){
   function showSubscriptionLock(message){
     let box=$("veloraSubscriptionLock");
     if(!box){box=document.createElement('div');box.id='veloraSubscriptionLock';box.style.cssText='position:fixed;inset:0;z-index:99999;background:#260b12f5;color:#fff;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:system-ui';document.body.appendChild(box)}
-    box.innerHTML='<div style="max-width:390px;background:#451321;border:1px solid #d6ad55;border-radius:20px;padding:26px"><div style="font-size:34px">🔒</div><h2 style="color:#f4d9a0;margin:8px 0">Velora access paused</h2><p style="line-height:1.6">'+message+'</p><p style="font-weight:800;color:#f4d9a0">Payment contact: 76768 35297</p><p>Please pay one time and use this software for lifetime access.</p><button id="veloraLockLogout" style="padding:12px 20px;border:0;border-radius:10px;font-weight:800;background:#f4d9a0;color:#400f19">Logout</button></div>';
+    box.innerHTML='<div style="max-width:390px;background:#451321;border:1px solid #d6ad55;border-radius:20px;padding:26px"><div style="font-size:34px">🔒</div><h2 style="color:#f4d9a0;margin:8px 0">Velora access paused</h2><p style="line-height:1.6">'+message+'</p><p style="font-weight:800;color:#f4d9a0">Payment contact: 76768 35297</p><p>Contact the owner to renew your 30-day or 90-day access.</p><button id="veloraLockLogout" style="padding:12px 20px;border:0;border-radius:10px;font-weight:800;background:#f4d9a0;color:#400f19">Logout</button></div>';
     $('veloraLockLogout').onclick=async()=>{try{await signOut(auth)}finally{location.reload()}};
   }
   function showTrialReminder(info){
@@ -1935,11 +2159,12 @@ function start(){
   async function loadVeloraAdminPanel(){
     const settings=$('settings');if(!settings||$('veloraAdminCard'))return;
     const card=document.createElement('div');card.className='card';card.id='veloraAdminCard';card.style.marginBottom='14px';
-    card.innerHTML='<h3 style="margin-top:0">Velora Owner Panel</h3><p class="muted">Client trial and lifetime payment control</p><button class="secondary" id="veloraRefreshClients" type="button" style="width:100%">Refresh client list</button><div id="veloraClientList" style="margin-top:12px">Loading clients…</div>';
+    card.innerHTML='<h3 style="margin-top:0">Velora Owner Panel</h3><p class="muted">Client trial, 30-day / 90-day paid access, and manual block control</p><button class="secondary" id="veloraRefreshClients" type="button" style="width:100%">Refresh client list</button><div id="veloraClientList" style="margin-top:12px">Loading clients…</div>';
     settings.insertBefore(card,settings.firstChild);
     $('veloraRefreshClients').onclick=refreshVeloraClients;
     await refreshVeloraClients();
   }
+  function dateLabel(t){const n=tsMs(t);return n?new Date(n).toLocaleDateString('en-IN'):'—'}
   async function refreshVeloraClients(){
     const host=$('veloraClientList');if(!host)return;host.textContent='Loading…';
     try{
@@ -1949,25 +2174,40 @@ function start(){
       clients.forEach(c=>{
         const row=document.createElement('div');row.style.cssText='border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;margin:8px 0';
         const title=document.createElement('div');title.style.fontWeight='800';title.textContent=c.email||c.uid;
-        const detail=document.createElement('div');detail.className='muted';detail.style.margin='5px 0 10px';detail.textContent=(c.status||'trial').toUpperCase()+(c.status==='trial'?' • '+c.daysLeft+' day(s) left':'');
+        const detail=document.createElement('div');detail.className='muted';detail.style.margin='5px 0 10px';
+        const effective=c.status==='blocked'?'BLOCKED':c.effectiveStatus.toUpperCase();
+        const plan=c.status==='paid'?(c.paidPlan==='monthly'?'Monthly (30 days)':'90 Days'):(c.status==='blocked'?'Manual block':'Free trial (90 days)');
+        detail.textContent=effective+' • '+plan+' • '+(c.status==='paid'?'Paid: '+dateLabel(c.paidAt)+' • Expires: '+dateLabel(c.paidUntil):'Days left: '+c.daysLeft);
         const action=document.createElement('button');action.type='button';action.className='secondary';action.style.width='100%';
-        action.textContent=c.status==='paid'?'Lifetime access active':(c.status==='blocked'?'Unblock client':'Mark as Paid (Lifetime)');
-        action.disabled=c.status==='paid';
-        action.onclick=async()=>{action.disabled=true;try{await callSetClientStatus({uid:c.uid,status:c.status==='blocked'?'trial':'paid'});toast(c.status==='blocked'?'Client unblocked':'Lifetime access activated');await refreshVeloraClients()}catch(e){toast('Update nahi hua. Dobara try karo.');action.disabled=false}};
-        row.append(title,detail,action);
-        if(c.status!=='blocked'){
+        action.textContent='Mark as Paid';
+        action.onclick=async()=>{
+          const choice=window.prompt(`Paid plan select karo:\n1 = Monthly (30 days)\n2 = 90 Days`,'1');
+          if(choice===null)return;
+          const days=choice.trim()==='1'?30:choice.trim()==='2'?90:0;
+          if(!days){toast('1 ya 2 select karo.');return;}
+          action.disabled=true;
+          try{await callSetClientStatus({uid:c.uid,status:'paid',days});toast(days===30?'Monthly access 30 days ke liye activate hua':'90-day access activate hua');await refreshVeloraClients();}
+          catch(e){console.error(e);toast('Update nahi hua. Rules check karo.');action.disabled=false;}
+        };
+        row.append(title,detail);
+        if(c.status==='blocked'){
+          const unblock=document.createElement('button');unblock.type='button';unblock.className='secondary';unblock.style.width='100%';unblock.textContent='Unblock client';
+          unblock.onclick=async()=>{unblock.disabled=true;try{await callSetClientStatus({uid:c.uid,status:'unblock',restoreStatus:c.blockedFromStatus});toast('Client unblocked; original plan dates preserved');await refreshVeloraClients();}catch(e){console.error(e);toast('Unblock nahi hua. Rules check karo.');unblock.disabled=false;}};
+          row.appendChild(unblock);
+        }else{
+          row.appendChild(action);
           const blk=document.createElement('button');blk.type='button';blk.className='secondary';blk.style.cssText='width:100%;margin-top:8px;color:#a11;border-color:#d99';blk.textContent='Block client';
-          blk.onclick=async()=>{if(!confirm('Is client ko block karna hai?'))return;blk.disabled=true;try{await callSetClientStatus({uid:c.uid,status:'blocked'});toast('Client blocked');await refreshVeloraClients()}catch(e){toast('Block nahi hua. Dobara try karo.');blk.disabled=false}};
+          blk.onclick=async()=>{if(!confirm('Is client ko block karna hai?'))return;blk.disabled=true;try{await callSetClientStatus({uid:c.uid,status:'blocked',previousStatus:c.status});toast('Client blocked; data safe rahega');await refreshVeloraClients();}catch(e){console.error(e);toast('Block nahi hua. Rules check karo.');blk.disabled=false;}};
           row.appendChild(blk);
         }
         host.appendChild(row);
       });
-    }catch(e){console.error(e);host.textContent='Admin list load nahi hui. Firestore rules publish aur owner email check karo.'}
+    }catch(e){console.error(e);host.textContent='Admin list load nahi hui. Firestore rules aur owner email check karo.'}
   }
 
   async function afterLogin(){
     const access=await callEnsureAccess();licenseInfo=access.data;isVeloraAdmin=!!licenseInfo.isAdmin;
-    if(!licenseInfo.allowed){user=null;showSubscriptionLock('Your 7-day free trial has ended or this account has been blocked. Contact the owner to activate lifetime access.');return}
+    if(!licenseInfo.allowed){user=null;showSubscriptionLock(licenseInfo.status==='blocked'?'This account has been manually blocked. Contact the owner.':'Your 90-day free trial or paid plan has expired. Contact the owner to renew access.');return}
     const snap=await getDocs(partsRef());
     lastCloudCheck=Date.now();
     if(snap.empty&&snap.metadata.fromCache){
@@ -2443,4 +2683,174 @@ for(var i=0;i<28;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random
 })();
 </script>
 
+
+<script>
+/* VELORA ALERTS: loss alert, pre-loss warning, daily target, profit meter */
+(function(){
+ function r0(n){return money(Math.round(n))}
+ function alertHtml(c,ic,t,m){return '<div class="va-alert va-'+c+'"><div class="va-ico">'+ic+'</div><div><b>'+t+'</b>'+m+'</div></div>'}
+ window.vaRender=function(){
+  if(!document.getElementById('vaWrap'))return;
+  var now=today(),m=monthOf(now),d=totals(m);
+  var costs=d.expenses+d.purchases+d.salaries,sales=d.sales,profit=d.profit;
+  var parts=[['Stock khareedi',d.purchases],['Staff salary',d.salaries],['Dusra kharcha',d.expenses]].sort(function(a,b){return b[1]-a[1]});
+  var top=parts[0][1]>0?' Sabse zyada kharcha: <b style="display:inline">'+parts[0][0]+' ('+r0(parts[0][1])+')</b>.':'';
+  var out=[];
+  var dayN=Number(now.slice(8,10)),dim=new Date(Number(now.slice(0,4)),Number(now.slice(5,7)),0).getDate();
+  var tSales=sum(db.sales.filter(function(x){return x.date===now}),'amount');
+  var tCost=sum(db.expenses.filter(function(x){return x.date===now}),'amount')+sum(db.purchases.filter(function(x){return x.date===now}),'cost')+sum((db.salaryPayments||[]).filter(function(x){return x.date===now}),'amount');
+  if(costs>0&&profit<0){
+   out.push(alertHtml('red','!','Nuksan ho raha hai!','Is mahine kharcha '+r0(costs)+' hai aur kamai sirf '+r0(sales)+'. Nuksan: <b style="display:inline">'+r0(-profit)+'</b>.'+top));
+  }else{
+   var ratio=sales>0?costs/sales:(costs>0?1:0);
+   if(costs>0&&ratio>=0.8){
+    out.push(alertHtml('yel','!','Dhyan do, nuksan ke paas ho','Kharcha kamai ka '+Math.round(ratio*100)+'% ho gaya hai. Sirf '+r0(Math.max(0,profit))+' bacha hai.'+top));
+   }
+   if(dayN>=5&&sales>0){
+    var pS=sales/dayN*dim,pC=costs/dayN*dim;
+    if(pC>pS&&!(costs>0&&ratio>=0.8)){
+     out.push(alertHtml('yel','~','Isi raftar se nuksan ho sakta hai','Mahine ke end tak kamai lagbhag '+r0(pS)+' aur kharcha lagbhag '+r0(pC)+' hoga. Andaza nuksan: <b style="display:inline">'+r0(pC-pS)+'</b>.'+top));
+    }
+   }
+  }
+  if(tCost>0&&tCost>tSales){
+   out.push(alertHtml('red','!','Aaj ka kharcha kamai se zyada hai','Aaj kamai '+r0(tSales)+', kharcha '+r0(tCost)+'.'));
+  }
+  if(!out.length){
+   out.push(alertHtml('grn','✓','Sab theek chal raha hai',costs>0||sales>0?'Abhi koi nuksan ka khatra nahi hai. Aise hi chalte raho.':'Sales aur kharcha add karo, yahan alert dikhenge.'));
+  }
+  document.getElementById('vaAlerts').innerHTML=out.join('<div style="height:8px"></div>');
+  if(window.vaMeter)vaMeter(d);
+ };
+ var _render=render;
+ render=function(){var r=_render.apply(this,arguments);try{vaRender()}catch(e){console.error(e)}return r};
+ try{vaRender()}catch(e){}
+})();
+</script>
+
+<script>
+/* VELORA RECORDS PAGE v2: hero, donut, count-up, weekly bars, month cards */
+(function(){
+ var reduce=false;try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ function m2(n){n=Math.round(Number(n)||0);return (n<0?'-':'')+money(Math.abs(n))}
+ function cu(el,to,fmt,dur){
+  if(!el)return;fmt=fmt||m2;to=Number(to)||0;
+  if(reduce||!to){el.textContent=fmt(to);return}
+  var id=(el._cu=(el._cu||0)+1),t0=null;dur=dur||1100;
+  function st(t){if(el._cu!==id)return;if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(st);else el.textContent=fmt(to)}
+  el.textContent=fmt(0);requestAnimationFrame(st)
+ }
+ function monthName(mm){return new Date(mm+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
+ function dmy(d){return d.getDate()+' '+d.toLocaleDateString('en-IN',{month:'short'})}
+ function weeks(mm){
+  var ev=[];
+  db.sales.forEach(function(x){if(monthOf(x.date)===mm)ev.push([x.date,Number(x.amount)||0])});
+  db.expenses.forEach(function(x){if(monthOf(x.date)===mm)ev.push([x.date,-(Number(x.amount)||0)])});
+  db.purchases.forEach(function(x){if(monthOf(x.date)===mm)ev.push([x.date,-(Number(x.cost)||0)])});
+  (db.salaryPayments||[]).forEach(function(x){if(monthOf(x.date)===mm)ev.push([x.date,-(Number(x.amount)||0)])});
+  var w={};ev.forEach(function(e){var d=new Date(e[0]+'T00:00:00'),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));var k=mon.getFullYear()+'-'+String(mon.getMonth()+1).padStart(2,'0')+'-'+String(mon.getDate()).padStart(2,'0');w[k]=(w[k]||0)+e[1]});
+  var y=Number(mm.slice(0,4)),mo=Number(mm.slice(5,7)),first=new Date(y,mo-1,1),last=new Date(y,mo,0);
+  return Object.keys(w).sort().map(function(k,i){var a=new Date(k+'T00:00:00'),b=new Date(a);b.setDate(a.getDate()+6);if(a<first)a=first;if(b>last)b=last;return{n:i+1,v:w[k],r:dmy(a)+' - '+dmy(b)}})
+ }
+ function raf2(f){requestAnimationFrame(function(){requestAnimationFrame(f)})}
+ window.vaRec=function(){
+  var sec=document.getElementById('records'),root=document.getElementById('vaRec');
+  if(!sec||!root)return;
+  if(!sec.classList.contains('active')){root.classList.remove('vr-go');return}
+  var sel=(document.getElementById('recordMonth').value)||monthOf(today());
+  var d=totals(sel),sales=d.sales,exp=d.expenses,pur=d.purchases,sal=d.salaries,costs=exp+pur+sal,profit=d.profit;
+  var $=function(i){return document.getElementById(i)};
+  root.classList.remove('vr-go');void root.offsetWidth;root.classList.add('vr-go');
+  /* hero */
+  $('vrMonth').textContent=monthName(sel);
+  var chip=$('vrChip'),has=sales>0||costs>0;
+  chip.className='vr-chip '+(!has?'':profit<0?'r':'g');
+  $('vrChipT').textContent=!has?'Abhi data nahi':profit<0?'Nuksan ho raha hai':'Munafa ho raha hai';
+  var big=$('vrProfit');big.className='vr-big'+(profit<0?' neg':'');cu(big,profit);
+  $('vrSub').innerHTML='Kamai '+m2(sales)+' &minus; Kharcha '+m2(costs)+(sales>0?'<br>Kharcha kamai ka '+Math.round(costs/sales*100)+'% hai':'');
+  /* donut */
+  var C=2*Math.PI*52,base=profit<0?costs:Math.max(sales,costs),segs=[['Stock khareedi',pur,'#c2335b'],['Kharcha',exp,'#f0c64b'],['Staff salary',sal,'#e08a54']];
+  if(profit>0)segs.push(['Bacha hua',profit,'#4fd07a']);
+  var g=$('vrSegs'),off=0,out='';
+  segs.forEach(function(x){var len=base>0?x[1]/base*C:0;out+='<circle class="vr-seg" cx="70" cy="70" r="52" fill="none" stroke="'+x[2]+'" stroke-width="20" stroke-dasharray="0 '+C+'" stroke-dashoffset="'+(-off)+'" data-len="'+len+'" data-c="'+C+'"></circle>';off+=len});
+  g.innerHTML=out;
+  raf2(function(){var c=g.querySelectorAll('circle');for(var i=0;i<c.length;i++){var l=Math.max(0,Number(c[i].getAttribute('data-len'))-(c.length>1?1.5:0));c[i].style.strokeDasharray=l+' '+C}});
+  var kept=sales>0?profit/sales*100:0;
+  $('vrDcMain').textContent=!has?'-':profit<0?'Nuksan':Math.round(kept)+'%';
+  $('vrDcSub').textContent=!has?'data nahi':profit<0?'ho raha hai':'bacha';
+  var den=sales>0?sales:costs;
+  $('vrLegend').innerHTML=segs.map(function(x){var pc=den>0?Math.round(x[1]/den*100):0;return '<div class="vr-li"><i style="background:'+x[2]+'"></i><span>'+x[0]+'</span><div><b>'+m2(x[1])+'</b><em>'+pc+'%</em></div></div>'}).join('');
+  /* stat cards */
+  cu($('rSales'),sales);cu($('rExpenses'),exp);cu($('rPurchases'),pur);cu($('rSalary'),sal);
+  /* payments */
+  cu($('rCash'),d.cashSales);cu($('rUpi'),d.upiSales);cu($('rPending'),d.pending);
+  var cnt=db.sales.filter(function(x){return monthOf(x.date)===sel}).length;cu($('rCount'),cnt,function(n){return String(Math.round(n))},700);
+  var tot=d.cashSales+d.upiSales+d.pending,pc=function(v){return tot>0?v/tot*100:0};
+  ['C','U','P'].forEach(function(k){$('vrPay'+k).style.width='0%'});
+  raf2(function(){$('vrPayC').style.width=pc(d.cashSales)+'%';$('vrPayU').style.width=pc(d.upiSales)+'%';$('vrPayP').style.width=pc(d.pending)+'%'});
+  /* weekly */
+  var ws=weeks(sel),mx=Math.max.apply(null,[1].concat(ws.map(function(x){return Math.abs(x.v)})));
+  $('weeklyProfitGraph').innerHTML=ws.length?ws.map(function(x){var c=x.v<0?'n':'p';return '<div class="vr-wk"><div class="t"><b>Week '+x.n+'<small>'+x.r+'</small></b><span class="v '+c+'">'+m2(x.v)+'<span class="vr-tag '+c+'">'+(x.v<0?'Nuksan':'Munafa')+'</span></span></div><div class="tr"><div class="f '+c+'" data-w="'+Math.max(4,Math.abs(x.v)/mx*100)+'"></div></div></div>'}).join(''):'<div class="muted">Is mahine ka koi data nahi hai.</div>';
+  raf2(function(){var f=document.querySelectorAll('#weeklyProfitGraph .f');for(var i=0;i<f.length;i++)f[i].style.width=f[i].getAttribute('data-w')+'%'});
+  /* month cards */
+  var months=[].concat(db.sales,db.purchases,db.expenses,db.salaryPayments||[]).map(function(x){return monthOf(x.date)});
+  months=months.filter(function(v,i,a){return a.indexOf(v)===i}).sort().reverse();
+  if(months.indexOf(monthOf(today()))<0)months.unshift(monthOf(today()));
+  $('vrMonths').innerHTML=months.map(function(mm,i){var t=totals(mm),c=t.profit<0?'n':'p';return '<div class="vr-mc vr-r" style="--i:'+(7+i)+'"><div class="vr-mh"><b>'+monthName(mm)+'</b><button type="button" class="vr-del" title="Delete this month" onclick="deleteMonth(\''+mm+'\')">&times;</button></div><div class="vr-mp '+c+'">'+m2(t.profit)+'<span class="vr-tag '+c+'">'+(t.profit<0?'Nuksan':'Munafa')+'</span></div><div class="muted" style="font-size:12px">Bacha hua (Surplus)</div><div class="vr-mm"><div>Kamai<strong>'+m2(t.sales)+'</strong></div><div>Kharcha<strong>'+m2(t.expenses)+'</strong></div><div>Stock<strong>'+m2(t.purchases)+'</strong></div><div>Salary<strong>'+m2(t.salaries)+'</strong></div></div></div>'}).join('');
+ };
+ var _r=render;
+ render=function(){var r=_r.apply(this,arguments);try{vaRec()}catch(e){console.error(e)}return r};
+})();
+</script>
+
+<script>
+/* VELORA PROFIT METER v2: animated gauge + clear money breakdown */
+(function(){
+ var reduce=false;try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ function m2(n){n=Math.round(Number(n)||0);return (n<0?'-':'')+money(Math.abs(n))}
+ function cu(el,to,dur){if(!el)return;to=Number(to)||0;if(reduce||!to){el.textContent=m2(to);return}var id=(el._cu=(el._cu||0)+1),t0=null;dur=dur||1300;function st(t){if(el._cu!==id)return;if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=m2(to*e);if(k<1)requestAnimationFrame(st);else el.textContent=m2(to)}el.textContent=m2(0);requestAnimationFrame(st)}
+ function raf2(f){requestAnimationFrame(function(){requestAnimationFrame(f)})}
+ function pos(margin){var t;if(margin<0)t=(1+Math.max(-30,margin)/30)/3;else if(margin<15)t=(1+margin/15)/3;else t=(2+Math.min(25,margin-15)/25)/3;return Math.max(0,Math.min(1,t))}
+ window.vaMeter=function(d){
+  var card=document.getElementById('vaMeterCard'),home=document.getElementById('home');
+  if(!card||!home)return;
+  if(!home.classList.contains('active')){card.dataset.shown='';return}
+  var sales=d.sales,exp=d.expenses,pur=d.purchases,sal=d.salaries,costs=exp+pur+sal,profit=d.profit,has=sales>0||costs>0;
+  var key=[sales,exp,pur,sal].join('|');
+  if(card.dataset.shown==='1'&&card.dataset.key===key)return;
+  card.dataset.shown='1';card.dataset.key=key;
+  var $=function(i){return document.getElementById(i)};
+  var margin=sales>0?profit/sales*100:(costs>0?-100:0);
+  var state=!has?'':profit<0?'r':margin<15?'y':'g';
+  var chip=$('mgChip');chip.className='mg-chip '+state;
+  $('mgChipT').textContent=!has?'Abhi data nahi':profit<0?'Nuksan':margin<15?'Kam munafa':'Accha munafa';
+  var v=$('mgVal');v.style.color=profit<0?'#c0392b':(margin<15?'#a67c0c':'#237a42');
+  card.classList.remove('mg-in');
+  /* reset */
+  var arcs=card.querySelectorAll('.mg-arc'),L=Math.PI*88/3;
+  for(var i=0;i<arcs.length;i++){arcs[i].style.transition='none';arcs[i].style.strokeDasharray=reduce?(L+' '+L):('0 '+L);arcs[i].style.transitionDelay=(i*0.25)+'s'}
+  var nd=$('mgNeedle');nd.style.transition='none';nd.style.transform='rotate(-90deg)';
+  var rows=[['Stock khareedi','Ingredients / saman',pur,'#8a1f3d'],['Staff salary','Staff ko diya',sal,'#c97b4a'],['Dusra kharcha','Rent, bill, etc.',exp,'#e0a92f']];
+  if(profit>0)rows.push(['Bacha hua (Munafa)','Ye aapka paisa hai',profit,'#3f9b55']);
+  var den=sales>0?sales:costs;
+  $('mgBar').innerHTML=rows.map(function(r){return '<div style="background:'+r[3]+'" data-w="'+(den>0?r[2]/den*100:0)+'"></div>'}).join('');
+  $('mgRows').innerHTML=rows.map(function(r,i){var pc=den>0?Math.round(r[2]/den*100):0;return '<div class="mg-r" style="transition-delay:'+(0.5+i*0.18)+'s"><i style="background:'+r[3]+'"></i><span>'+r[0]+'<small>'+r[1]+'</small></span><div><b>'+m2(r[2])+'</b><em>'+pc+'%</em></div></div>'}).join('');
+  var say=$('mgSay');
+  if(!has)say.innerHTML='Sales aur kharcha add karoge to yahan hisaab dikhega.';
+  else if(sales<=0)say.innerHTML='Abhi kamai <b>₹0</b> hai aur kharcha <b>'+m2(costs)+'</b>.';
+  else if(profit>=0)say.innerHTML='Har <b>₹100</b> kamai me se <b>₹'+Math.round(profit/sales*100)+'</b> aapke paas bacha.';
+  else say.innerHTML='Har <b>₹100</b> kamai pe <b>₹'+Math.round(-profit/sales*100)+'</b> ka nuksan ho raha hai.';
+  $('mgSub').textContent=!has?'':sales>0?(profit<0?'Nuksan ':'Munafa ')+Math.abs(margin).toFixed(1)+'% (kamai '+m2(sales)+' me se)':'Kamai abhi 0 hai';
+  cu(v,profit);
+  /* play */
+  raf2(function(){
+   for(var i=0;i<arcs.length;i++){arcs[i].style.transition='';arcs[i].style.strokeDasharray=L+' '+L}
+   if(has){var ang=-90+pos(margin)*180;setTimeout(function(){nd.style.transition='';nd.style.transform='rotate('+ang+'deg)'},reduce?0:650)}
+   var bars=$('mgBar').children;for(var j=0;j<bars.length;j++){bars[j].style.transitionDelay=(0.3+j*0.15)+'s';bars[j].style.width=Math.max(0,Number(bars[j].getAttribute('data-w')))+'%'}
+   card.classList.add('mg-in');
+  });
+ };
+ try{var _d=totals(monthOf(today()));vaMeter(_d)}catch(e){}
+})();
+</script>
 </body></html>
