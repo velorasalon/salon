@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2B0710">
 <title>Velora Restaurant Manager</title>
 <style>
@@ -95,6 +95,20 @@ th,td{padding:13px 9px;border-bottom:1px solid #eeeae3}
  .card{padding:12px}
  nav button{padding:9px 11px}
 }
+
+/* Daily Work guided steps */
+.dw-step{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:7px 11px;border:1px solid #e5d2a5;border-radius:999px;background:linear-gradient(135deg,#fff9e9,#f7edcf);color:#684817;font-size:11px;font-weight:850;letter-spacing:.65px;text-transform:uppercase}
+.dw-step b{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:linear-gradient(135deg,#e3c47e,#b58a43);color:#241b0c;font-size:11px}
+
+
+/* Velora usability refinements */
+#sale .dw-box{margin-bottom:22px!important}
+#sale>.card,#sale>.section-head{margin-top:22px!important}
+#sale .dw-box+.card{margin-top:22px!important}
+.salary-art{width:184px;height:132px;flex:0 0 184px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:16px;background:radial-gradient(circle at 50% 45%,#6a2634 0%,#3b101b 58%,#260b13 100%);border:1px solid #d9ae56;box-shadow:inset 0 0 22px #f2cb6b22,0 8px 18px #0003}
+.salary-art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
+#sale .note{margin-top:14px}
+@media(max-width:520px){.salary-art{width:126px;height:112px;flex-basis:126px;margin-right:-3px}.salary-art img{width:115%;height:115%}#sale .dw-box{margin-bottom:24px!important}#sale>.card{margin-top:20px!important}}
 </style><style>
 .trend-wrap{min-height:145px;overflow:auto}.trend-wrap svg{width:100%;min-width:320px;height:150px;display:block}.trend-line{fill:none;stroke:#b68b43;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.trend-dot{fill:#f4d68d;stroke:#8b672c;stroke-width:1.5}.trend-label{font-size:10px;fill:var(--muted)}.stock-card{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.stock-card strong{font-size:19px}.stock-low{color:#b44736;font-weight:800}
 </style>
@@ -504,6 +518,43 @@ img,svg,canvas,video{max-width:100%}
 @media(min-width:1000px) and (max-width:1599px){html body .app{max-width:1280px}}
 @media(max-width:380px){.quick button{font-size:14px;padding:11px 10px}.ovr .bt button{font-size:14px}}
 </style>
+<style>#sale .two{grid-template-columns:1fr!important}#sale span[hidden]{display:none!important}#todayActualReceived{white-space:nowrap}#sale .grid>.card:last-of-type{grid-column:1/-1}</style>
+<style>
+#sale .dw-box{padding:10px;border-radius:22px;overflow:hidden}
+#sale .dw-box .section3d{margin:0 0 4px}
+#sale .dw-box .two{margin:0}
+#sale .dw-box .two>.card{border:0;box-shadow:none;background:transparent;padding:12px 6px}
+#sale .dw-box .grid{margin-top:0!important;gap:0!important;border-top:1px solid var(--line)}
+#sale .dw-box .grid>.card{border:0;box-shadow:none;background:transparent;border-radius:0;padding:14px 6px}
+#sale .dw-box .grid>.card:nth-of-type(2){border-left:1px solid var(--line);padding-left:12px}
+#sale .dw-box .grid>.card:last-of-type{border-top:1px solid var(--line)}
+#sale .dw-box .grid>.card::before,#sale .dw-box .grid>.card::after{display:none}
+</style>
+<style>#sale .dw-box .two>.card,#sale .dw-box .grid>.card{background:transparent!important;border-top:0!important;box-shadow:none!important;animation:none!important}#sale .dw-box .grid>.card:last-of-type{border-top:1px solid var(--line)!important}</style>
+<style>#sale .dw-box .bz{margin:8px 0 0}</style>
+<style>@media(max-width:520px){#sale table:has(#purchaseTable) th,#sale #purchaseTable td{white-space:nowrap;padding-left:4px!important;padding-right:4px!important;font-size:11px;letter-spacing:0}}</style>
+<style>#sale #ovAttCard{margin:14px 0!important;padding:16px}#sale #ovAttList{grid-template-columns:1fr}#sale #ovAttList .bt{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%}#sale #ovAttList button[data-st]{min-height:54px;font-size:16px;font-weight:800}</style>
+<style>
+/* Final responsive polish: compact sales hint and aligned salary guide */
+.sales-payment-hint{margin-top:7px;padding:7px 9px;border-left:3px solid #c99a35;border-radius:7px;background:#fff8e8;color:#72532a;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.sales-payment-hint b{color:#4a1822;font-weight:800}
+.salary-guide{margin:18px 0 26px!important;padding:18px!important;background:linear-gradient(145deg,#fffdf8,#fff8e9)!important;border:1px solid #ead9b5!important;box-shadow:0 8px 22px rgba(65,35,18,.07)!important}
+.salary-guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.salary-guide-kicker{display:block;margin-bottom:4px;color:#a67b2d;font-size:9px;font-weight:850;letter-spacing:1.5px}
+.salary-guide-head h3{margin:0!important;color:#421521;font-size:20px}
+.salary-guide-tag{flex:0 0 auto;padding:6px 10px;border:1px solid #e7d4a8;border-radius:999px;background:#fff3d2;color:#79571d;font-size:10px;font-weight:800}
+.salary-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.salary-step{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px;border:1px solid #eee2c8;border-radius:12px;background:#fff;box-shadow:0 3px 9px rgba(50,25,12,.035)}
+.salary-step-no{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#f1d27b,#c18c26);color:#421521;font-size:11px;font-weight:900}
+.salary-step b{display:block;margin:1px 0 4px;color:#421521;font-size:13px;line-height:1.3}
+.salary-step p{margin:0;color:#806f62;font-size:11px;line-height:1.45}
+#salary .salary-guide+.two{margin-top:0!important;gap:18px!important}
+#salary .two+.section-head{margin-top:24px!important}
+#salary .two>.card{min-width:0}
+@media(min-width:900px){.salary-guide{padding:20px 22px!important}.salary-step{padding:14px}.salary-step b{font-size:14px}.salary-step p{font-size:12px}}
+@media(max-width:700px){.salary-steps{grid-template-columns:1fr;gap:9px}.salary-step{padding:10px 12px}.salary-guide{margin:16px 0 24px!important;padding:15px!important}.salary-guide-head h3{font-size:18px}.salary-guide-tag{font-size:9px}.sales-payment-hint{font-size:10px;max-width:100%}}
+@media(max-width:380px){.salary-guide-head{align-items:flex-start}.salary-guide-tag{white-space:normal;text-align:center;max-width:84px}.salary-step{gap:8px}}
+</style>
 </head>
 <body><div id="authGate" role="dialog" aria-modal="true" aria-labelledby="agTitle"><div class="ag-card">
 <svg class="ag-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#d6aa35"/><circle cx="50" cy="50" r="42" fill="#171717" stroke="#f0c64b" stroke-width="2"/><path d="M25 28 L43 73 Q50 88 57 73 L76 28" fill="none" stroke="#f0c64b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 8l3 7 8 1-6 5 1 8-6-4-7 4 2-8-6-5 8-1z" fill="#ffffff"/></svg>
@@ -599,9 +650,9 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  </div><div class="month-pill" id="headerMonth">This month</div>
 </header>
 <nav id="nav">
- <button class="active" data-page="home">Overview</button><button data-page="sale">Daily Sales</button><button data-page="inventory">Stock & Purchases</button><button data-page="cash">Cash Management</button><button data-page="salary">Salary & Staff</button><button data-page="graphs">Graphs</button><button data-page="records">Monthly Records</button><button data-page="settings">Settings</button>
+ <button class="active" data-page="sale">Daily Work</button><button data-page="salary">Salary & Staff</button><button data-page="cash">Cash Management</button><button data-page="graphs">Graphs</button><button data-page="records">Monthly Records</button><button data-page="settings">Settings</button>
 </nav>
-<section id="home" class="page active">
+<section id="home" class="page" hidden style="display:none!important">
  <div class="section-head"><div><h2>Welcome to Velora</h2><div class="muted">Your restaurant at a glance</div></div><span class="muted" id="todayLabel"></span></div>
 
 <!-- Section-specific 3D showcase boxes -->
@@ -721,25 +772,23 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  <div class="section-head"><h2>Monthly snapshot</h2><span class="muted" id="monthLabel"></span></div>
  <div class="card"><div class="row"><div><small class="muted">Sales</small><h2 id="snapSales">₹0</h2></div><div><small class="muted">Expenses + Stock purchases</small><h2 id="snapCosts">₹0</h2></div><div><small class="muted">Estimated surplus</small><h2 id="snapProfit">₹0</h2></div></div><div class="barwrap"><div class="bar" id="profitBar" style="width:0%"></div></div><div class="muted" style="margin-top:8px">Estimated surplus = sales − expenses − stock purchases</div></div>
  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Salary reminder</h2><div id="ovDue"></div></div>
- <div class="card" id="ovAttCard" style="margin-top:14px"><div class="section-head" style="margin-top:0"><h2>Staff attendance</h2><span class="muted" id="ovAttCount"></span></div><div class="ovdate"><label for="ovAttDate">Date chuno</label><input id="ovAttDate" type="date"></div><div id="ovAttList"></div></div>
+ 
 </section>
-<section id="sale" class="page">
- <div class="section-head"><div><h2>Daily Sales Entry</h2><div class="muted">Enter the restaurant's total daily sales — no orders or customer billing</div></div></div>
- <div class="section3d"><div class="s3-copy"><div class="s3-kicker">DAILY REVENUE</div><h3>Daily Revenue Desk</h3><p>Record the day's total revenue manually. No customer orders or online ordering.</p></div><div class="s3-stage"><svg class="rm-ico" viewBox="0 0 100 100" aria-hidden="true"><g fill="url(#rmGold)" stroke="#8a6410" stroke-width="1.5"><ellipse cx="50" cy="80" rx="30" ry="9"/><rect x="20" y="62" width="60" height="18" stroke="none"/><ellipse cx="50" cy="62" rx="30" ry="9"/><ellipse cx="50" cy="46" rx="30" ry="9"/><ellipse cx="50" cy="30" rx="30" ry="9"/></g><text x="50" y="34" text-anchor="middle" font-size="12" font-family="Georgia" fill="#6E500B">₹</text></svg></div></div>
+<section id="sale" class="page active">
+ <div class="section-head"><div><h2>Daily Work</h2><div class="muted">Enter the restaurant's total daily sales — no orders or customer billing</div></div></div>
+ <div class="card dw-box"><div class="dw-step"><b>1</b> Step 1 · Add total sales</div><div class="section3d"><div class="s3-copy"><div class="s3-kicker">DAILY REVENUE</div><h3>Daily Revenue Desk</h3><p>Record the day's total revenue manually. No customer orders or online ordering.</p></div><div class="s3-stage"><svg class="rm-ico" viewBox="0 0 100 100" aria-hidden="true"><g fill="url(#rmGold)" stroke="#8a6410" stroke-width="1.5"><ellipse cx="50" cy="80" rx="30" ry="9"/><rect x="20" y="62" width="60" height="18" stroke="none"/><ellipse cx="50" cy="62" rx="30" ry="9"/><ellipse cx="50" cy="46" rx="30" ry="9"/><ellipse cx="50" cy="30" rx="30" ry="9"/></g><text x="50" y="34" text-anchor="middle" font-size="12" font-family="Georgia" fill="#6E500B">₹</text></svg></div></div>
  <div class="two"><div class="card">
   <div class="formgrid">
    <div class="field"><label>Today's total sales (₹)</label><input id="saleAmount" type="number" min="0" step=".5" placeholder="Enter total amount"></div>
-   <div class="field"><label>Payment received by</label><select id="saleMethod"><option>Cash</option><option>UPI</option><option>Pending</option></select></div>
+   <div class="field"><label>Payment status</label><select id="saleMethod"><option value="Cash">Cash received</option><option value="UPI">UPI received</option><option value="Pending">Pending received</option></select><div class="sales-payment-hint">Cash received · UPI received · Pending received</div></div>
    <div class="field"><label>Date</label><input id="saleDate" type="date"></div>
    <div class="field full"><button class="primary" style="width:100%" onclick="addSale()">Save Daily Sales</button></div>
   </div><div class="note">Enter the restaurant's total sales for the day. This is not an order or billing system.</div>
- </div><div class="card"><h2 style="font-family:Georgia,serif;margin-top:0">Today's collection</h2><div class="stat"><strong id="salePageTotal">₹0</strong><small>Sales entries today</small></div><p class="muted" id="saleBreakdown">Cash ₹0 · UPI ₹0 · Pending ₹0</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="muted">Enter one daily total; add another entry only if needed.</div></div></div>
- <div class="grid" style="margin-top:12px"><div class="card stat"><small>Cash received today</small><strong id="todayCashReceived">₹0</strong></div><div class="card stat"><small>UPI received today</small><strong id="todayUpiReceived">₹0</strong></div><div class="card stat"><small>Pending / udhaar</small><strong id="todayPending">₹0</strong></div><div class="card stat"><small>Actual received today</small><strong id="todayActualReceived">₹0</strong><div class="hint">Cash + UPI (pending excluded)</div></div></div>
- <div class="section-head"><h2>Daily sales history</h2><span class="muted">Selected month only</span></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Entry</th><th>Entries</th><th>Payment</th><th>Amount</th><th></th></tr></thead><tbody id="salesTable"></tbody></table></div></div>
-</section>
-<section id="inventory" class="page">
- <div class="section-head"><div><h2>Stock & Inventory</h2><div class="muted">Track ingredients, packaging and restaurant supplies</div></div></div>
- <div class="section3d"><div class="s3-copy"><div class="s3-kicker">Inventory control</div><h3>Storage & Supplies</h3><p>Stock boxes, purchases and usage tracking.</p></div><div class="s3-stage"><svg class="rm-ico" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40c-8 14-10 36-4 46h48c6-10 4-32-4-46z" fill="#C9A36B" stroke="#8a6a35" stroke-width="2.5"/><path d="M34 40q16-12 32 0" fill="#B58B4F" stroke="#8a6a35" stroke-width="2.5"/><path d="M38 38q12 6 24 0" stroke="#7B1830" stroke-width="4" fill="none"/><path d="M66 60q14 2 14 18-8-8-18-8z" fill="#C0392B"/><g fill="url(#rmRice)"><ellipse cx="44" cy="62" rx="5" ry="2.6"/><ellipse cx="54" cy="70" rx="5" ry="2.6"/><ellipse cx="42" cy="76" rx="5" ry="2.6"/></g></svg></div></div>
+ </div><span hidden id="salePageTotal"></span><span hidden id="saleBreakdown"></span></div>
+ <div class="grid" style="margin-top:12px"><div class="card stat"><small>Cash received today</small><strong id="todayCashReceived">₹0</strong></div><div class="card stat"><small>UPI received today</small><strong id="todayUpiReceived">₹0</strong></div><div class="card stat"><small>Pending received today</small><strong id="todayPending">₹0</strong></div><div class="card stat"><small>Actual received today</small><strong id="todayActualReceived">₹0</strong><div class="hint">Cash + UPI</div></div></div>
+ </div>
+ <div class="card dw-box" style="margin-top:14px"><div class="dw-step"><b>2</b> Step 2 · Add stock</div><div class="section3d"><div class="s3-copy"><div class="s3-kicker">Inventory control</div><h3>Storage & Supplies</h3><p>Stock boxes, purchases and usage tracking.</p></div><div class="s3-stage"><svg class="rm-ico" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40c-8 14-10 36-4 46h48c6-10 4-32-4-46z" fill="#C9A36B" stroke="#8a6a35" stroke-width="2.5"/><path d="M34 40q16-12 32 0" fill="#B58B4F" stroke="#8a6a35" stroke-width="2.5"/><path d="M38 38q12 6 24 0" stroke="#7B1830" stroke-width="4" fill="none"/><path d="M66 60q14 2 14 18-8-8-18-8z" fill="#C0392B"/><g fill="url(#rmRice)"><ellipse cx="44" cy="62" rx="5" ry="2.6"/><ellipse cx="54" cy="70" rx="5" ry="2.6"/><ellipse cx="42" cy="76" rx="5" ry="2.6"/></g></svg></div></div>
+ <div id="bzStk" class="bz"></div>
  <div class="two" style="margin-top:14px">
   <div class="card"><h3 style="margin-top:0">Add stock purchase</h3><div class="formgrid">
    <div class="field"><label>Item name</label><input id="stockItemName" placeholder="e.g. Rice, mutton, chicken, oil"></div>
@@ -750,17 +799,22 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
    <div class="field"><label>Paid by</label><select id="stockMethod"><option>Cash</option><option>UPI</option><option>Pending</option></select></div>
    </div><button class="primary" style="width:100%" onclick="addPurchase()">Save product purchase</button></div>
  </div>
+ </div>
+  <div class="card" style="margin-top:16px"><div class="dw-step"><b>3</b> Step 3 · Add expenses</div><h3 style="margin-top:0">Add expense</h3><div class="field"><label>Expense name</label><input id="expenseName" list="expenseCategories" placeholder="e.g. Rent, electricity, gas"><datalist id="expenseCategories"><option value="Rent"><option value="Electricity"><option value="Gas cylinder"><option value="Water"><option value="Internet / Phone"><option value="Cleaning"><option value="Repairs"><option value="Transport"><option value="Packaging"><option value="Marketing"><option value="Other"></datalist></div><div class="formgrid"><div class="field"><label>Amount (₹)</label><input id="expenseAmount" type="number" min="0"></div><div class="field"><label>Paid by</label><select id="expenseMethod"><option>Cash</option><option>UPI</option><option>Pending</option></select></div><div class="field full"><label>Date</label><input id="expenseDate" type="date"></div></div><button class="primary" style="width:100%" onclick="addExpense()">Save expense</button></div>
+ <div class="card dw-box" id="ovAttCard" style="margin-top:16px"><div class="dw-step"><b>4</b> Step 4 · Mark staff attendance</div><div class="section-head" style="margin-top:0"><h2>Staff attendance</h2><span class="muted" id="ovAttCount"></span></div><div class="ovdate"><label for="ovAttDate">Date chuno</label><input id="ovAttDate" type="date"></div><p class="muted" style="margin:0 0 10px">Naam ke niche Present ya Absent dabao.</p><div id="ovAttList"></div></div>
+ <div class="section-head"><h2>Daily sales history</h2><span class="muted">Selected month only</span></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Entry</th><th>Entries</th><th>Payment</th><th>Amount</th><th></th></tr></thead><tbody id="salesTable"></tbody></table></div></div>
  <div class="section-head"><h2>Stock purchase history</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Item</th><th>Qty added</th><th>Payment</th><th>Cost</th><th></th></tr></thead><tbody id="purchaseTable"></tbody></table></div></div>
+ <div class="section-head"><h2>Expense history</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Expense</th><th>Payment</th><th>Amount</th><th></th></tr></thead><tbody id="expenseTable"></tbody></table></div></div>
+ <div class="section-head"><h2>Attendance records</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Staff</th><th>Status</th><th></th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div>
 </section>
+
 <section id="cash" class="page">
  <div class="section-head"><div><h2>Cash Management</h2><div class="muted">Keep cash, UPI and expenses clear</div></div></div>
  <div class="section3d"><div class="s3-copy"><div class="s3-kicker">Money movement</div><h3>Cash & UPI Wallet</h3><p>Cash balance and expenses in one view.</p></div><div class="s3-stage"><svg class="rm-ico" viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="36" width="72" height="48" rx="9" fill="#5A1224" stroke="#E3B040" stroke-width="2.5"/><rect x="58" y="52" width="28" height="16" rx="6" fill="#7B1830" stroke="#E3B040" stroke-width="2"/><circle cx="68" cy="60" r="3.5" fill="#E3B040"/><g class="rm-pop"><circle cx="38" cy="26" r="13" fill="url(#rmGold)" stroke="#8a6410"/><text x="38" y="31" text-anchor="middle" font-size="14" font-family="Georgia" fill="#6E500B">₹</text></g></svg></div></div>
  <div class="grid"><div class="card stat"><small>Cash received this month</small><strong id="cashIn">₹0</strong></div><div class="card stat"><small>UPI received this month</small><strong id="upiIn">₹0</strong></div><div class="card stat"><small>Cash expenses</small><strong id="cashOut">₹0</strong></div><div class="card stat"><small>UPI expenses</small><strong id="upiOut">₹0</strong></div></div>
  <div class="two" style="margin-top:14px">
-  <div class="card"><h3 style="margin-top:0">Add expense</h3><div class="field"><label>Expense name</label><input id="expenseName" list="expenseCategories" placeholder="e.g. Rent, electricity, gas"><datalist id="expenseCategories"><option value="Rent"><option value="Electricity"><option value="Gas cylinder"><option value="Water"><option value="Internet / Phone"><option value="Cleaning"><option value="Repairs"><option value="Transport"><option value="Packaging"><option value="Marketing"><option value="Other"></datalist></div><div class="formgrid"><div class="field"><label>Amount (₹)</label><input id="expenseAmount" type="number" min="0"></div><div class="field"><label>Paid by</label><select id="expenseMethod"><option>Cash</option><option>UPI</option><option>Pending</option></select></div><div class="field full"><label>Date</label><input id="expenseDate" type="date"></div></div><button class="primary" style="width:100%" onclick="addExpense()">Save expense</button></div>
   <div class="card"><h3 style="margin-top:0">This month's balance</h3><div class="row"><div><small class="muted">Cash balance</small><h2 id="cashNet">₹0</h2></div><div><small class="muted">UPI balance</small><h2 id="upiNet">₹0</h2></div></div><div class="note">Balance here is calculated from this month's recorded sales and payments. Enter opening balances in Settings if you want to include starting cash/UPI.</div></div>
  </div>
- <div class="section-head"><h2>Expense history</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Expense</th><th>Payment</th><th>Amount</th><th></th></tr></thead><tbody id="expenseTable"></tbody></table></div></div>
 </section>
 <section id="records" class="page">
 <style>
@@ -873,30 +927,36 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
 </div>
 </section>
 <section id="salary" class="page">
- <div class="section-head"><div><h2>Salary & Staff</h2><div class="muted">Manage staff details, salary and daily attendance</div></div></div>
- <div class="section3d"><div class="s3-copy"><div class="s3-kicker">Staff payments</div><h3>Salary Vault</h3><p>Salary paid, balance due and attendance.</p></div><div class="s3-stage"><svg class="rm-ico" viewBox="0 0 100 100" aria-hidden="true"><g fill="#E3B040" stroke="#E3B040" stroke-width="5"><circle cx="36" cy="38" r="14"/><circle cx="50" cy="30" r="16"/><circle cx="64" cy="38" r="14"/><rect x="30" y="44" width="40" height="26"/><rect x="30" y="70" width="40" height="12" rx="3"/></g><g fill="#fff"><circle cx="36" cy="38" r="14"/><circle cx="50" cy="30" r="16"/><circle cx="64" cy="38" r="14"/><rect x="30" y="44" width="40" height="26"/></g><rect x="30" y="70" width="40" height="12" rx="3" fill="#F6E7C1"/></svg></div></div>
- <div class="two">
-  <div class="card"><h3 style="margin-top:0">Add staff member</h3>
-   <div class="field"><label>Staff / worker name</label><input id="staffName" placeholder="Enter staff name"></div>
-   <div class="formgrid"><div class="field"><label>Salary kab dete ho?</label><select id="staffCycle" onchange="cycleUI()"><option value="monthly">Har mahine</option><option value="weekly">Har hafte</option></select></div><div class="field"><label>Salary (₹) <span id="cycleUnit">per mahina</span></label><input id="staffSalary" type="number" min="0"></div></div>
-   <div class="field" id="monthDayBox"><label>Mahine ki kis tareekh ko (1-31)</label><input id="staffMonthDay" type="number" min="1" max="31" value="1"></div>
-   <div class="field" id="weekDayBox" hidden><label>Hafte ke kis din</label><select id="staffWeekDay"><option value="1">Somvar</option><option value="2">Mangalvar</option><option value="3">Budhvar</option><option value="4">Guruvar</option><option value="5">Shukravar</option><option value="6">Shanivar</option><option value="0">Ravivar</option></select></div>
-   <div class="formgrid"><div class="field"><label>Hisaab kab se</label><input id="staffFrom" type="date"></div><div class="field"><label>Pehle ka baaki (₹)</label><input id="staffOpening" type="number" placeholder="0"></div></div>
-   <button class="primary" style="width:100%" id="staffSaveBtn" onclick="addStaff()">Add staff</button>
-  </div>
-  <div class="card"><h3 style="margin-top:0">Record salary payment</h3>
-   <div class="field"><label>Staff member</label><select id="salaryStaff"></select></div>
-   <div class="formgrid"><div class="field"><label>Amount paid (₹)</label><input id="salaryAmount" type="number" min="0"></div><div class="field"><label>Payment date</label><input id="salaryDate" type="date"></div></div>
-   <div class="field"><label>Paid by</label><select id="salaryMethod"><option>Cash</option><option>UPI</option></select></div>
-   <button class="primary" style="width:100%" onclick="paySalary()">Save salary payment</button>
+ <div class="section-head"><div><h2>Salary &amp; Staff</h2><div class="muted">Manage staff details, salary and daily attendance</div></div></div>
+ <div class="section3d"><div class="s3-copy"><div class="s3-kicker">STAFF PAYMENTS</div><h3>Salary Vault</h3><p>Salary paid, balance due and attendance.</p></div></div>
+ <div class="card salary-guide">
+  <div class="salary-guide-head"><div><span class="salary-guide-kicker">QUICK GUIDE</span><h3>Kaise use karein?</h3></div><span class="salary-guide-tag">3 simple steps</span></div>
+  <div class="salary-steps">
+   <div class="salary-step"><span class="salary-step-no">01</span><div><b>Staff add karein</b><p>Naam aur salary details save karein.</p></div></div>
+   <div class="salary-step"><span class="salary-step-no">02</span><div><b>Salary payment karein</b><p>Payment di ho to amount aur method enter karein.</p></div></div>
+   <div class="salary-step"><span class="salary-step-no">03</span><div><b>Baaki salary dekhein</b><p>Paid aur pending amount check karein.</p></div></div>
   </div>
  </div>
- <div class="section-head"><h2>Kisko salary deni hai</h2></div><div class="card" id="dueList"></div>
- <div class="section-head"><h2>Mark attendance</h2></div>
- <div class="card"><div class="formgrid"><div class="field"><label>Staff member</label><select id="attendanceStaff"></select></div><div class="field"><label>Date</label><input id="attendanceDate" type="date"></div><div class="field"><label>Attendance</label><select id="attendanceStatus"><option>Present</option><option>Absent</option></select></div><div class="field" style="align-self:end"><button class="primary" style="width:100%" onclick="markAttendance()">Save attendance</button></div></div></div>
- <div class="section-head"><h2>Staff list & salary history</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Staff</th><th>Salary</th><th>Agli payday</th><th>Baaki / advance</th><th></th></tr></thead><tbody id="staffTable"></tbody></table></div></div>
- <div class="section-head"><h2>Attendance records</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Staff</th><th>Status</th><th></th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div>
- <div class="section-head"><h2>Salary payment history</h2></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Staff</th><th>Payment</th><th>Amount</th><th></th></tr></thead><tbody id="salaryTable"></tbody></table></div></div>
+ <div class="two">
+  <div class="card"><h3 style="margin-top:0">Step 1 · Naya staff add karein</h3><p class="muted" style="margin-top:-5px">Example: Cook, waiter, cleaner ya manager.</p>
+   <div class="field"><label>Staff ka naam</label><input id="staffName" placeholder="Jaise: Ramesh / Cook"></div>
+   <div class="formgrid"><div class="field"><label>Salary kitni baar dete hain?</label><select id="staffCycle" onchange="cycleUI()"><option value="monthly">Har mahine</option><option value="weekly">Har hafte</option></select></div><div class="field"><label>Salary amount (₹) <span id="cycleUnit">per mahina</span></label><input id="staffSalary" type="number" min="0"></div></div>
+   <div class="field" id="monthDayBox"><label>Har mahine kis tareekh ko salary deni hai?</label><input id="staffMonthDay" type="number" min="1" max="31" value="1"></div>
+   <div class="field" id="weekDayBox" hidden><label>Har hafte kis din salary deni hai?</label><select id="staffWeekDay"><option value="1">Somvar</option><option value="2">Mangalvar</option><option value="3">Budhvar</option><option value="4">Guruvar</option><option value="5">Shukravar</option><option value="6">Shanivar</option><option value="0">Ravivar</option></select></div>
+   <div class="formgrid"><div class="field"><label>Salary ka hisaab kis date se shuru karein?</label><input id="staffFrom" type="date"></div><div class="field"><label>Pehle se salary baaki hai? (₹) — nahi to 0</label><input id="staffOpening" type="number" placeholder="0"></div></div>
+   <button class="primary" style="width:100%" id="staffSaveBtn" onclick="addStaff()">Staff save karein</button>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Step 2 · Di hui salary save karein</h3><p class="muted" style="margin-top:-5px">Jab staff ko cash ya UPI se payment karein, yahan entry karein.</p>
+   <div class="field"><label>Kis staff ko payment di?</label><select id="salaryStaff"></select></div>
+   <div class="formgrid"><div class="field"><label>Kitne paise diye? (₹)</label><input id="salaryAmount" type="number" min="0"></div><div class="field"><label>Payment kis date ko di?</label><input id="salaryDate" type="date"></div></div>
+   <div class="field"><label>Payment kaise ki?</label><select id="salaryMethod"><option>Cash</option><option>UPI</option></select></div>
+   <button class="primary" style="width:100%" onclick="paySalary()">Payment save karein</button>
+  </div>
+ </div>
+ <div class="section-head"><div><h2>Step 3 · Kiski salary baaki hai?</h2><div class="muted">Jis staff ko payment deni baaki hai, woh yahan dikhega.</div></div></div><div class="card" id="dueList"></div>
+<div hidden aria-hidden="true" style="display:none!important"><div class="card"><div class="formgrid"><div class="field"><label>Staff member</label><select id="attendanceStaff"></select></div><div class="field"><label>Date</label><input id="attendanceDate" type="date"></div><div class="field"><label>Attendance</label><select id="attendanceStatus"><option>Present</option><option>Absent</option></select></div><div class="field" style="align-self:end"><button class="primary" style="width:100%" onclick="markAttendance()">Save attendance</button></div></div></div></div>
+ <div class="section-head"><div><h2>Staff list</h2><div class="muted">Yahan staff ki salary setting aur pending balance dekhein.</div></div></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Staff</th><th>Salary</th><th>Agli payday</th><th>Baaki / advance</th><th></th></tr></thead><tbody id="staffTable"></tbody></table></div></div>
+ <div class="section-head"><div><h2>Payment history</h2><div class="muted">Aapne kab, kisko aur kitni salary di — sab entries.</div></div></div><div class="card"><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Staff</th><th>Payment</th><th>Amount</th><th></th></tr></thead><tbody id="salaryTable"></tbody></table></div></div>
 </section>
 <section id="graphs" class="page">
  <div class="section-head"><div><h2>Restaurant Analytics</h2><div class="muted">Visual reports for the selected month</div></div><input id="graphMonth" type="month" style="max-width:175px" onchange="render()"></div>
@@ -1078,7 +1138,7 @@ function salaryInfo(st){const now=today(),from=st.from||now;let d=new Date(from+
 function monthSalary(st){if(st.cycle!=='weekly')return +st.salary||0;const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),1);let c=0;while(d.getMonth()===n.getMonth()){if(d.getDay()===st.payDay)c++;d.setDate(d.getDate()+1)}return c*st.salary}
 function cycleText(st){return st.cycle==='weekly'?'Har '+DAYS[st.payDay]:'Har mahine '+st.payDay+' tareekh'}
 function renderDue(){const rows=db.staff.map(st=>({st,...salaryInfo(st)})).filter(r=>r.due>0||r.days<=2).sort((a,b)=>b.due-a.due||a.days-b.days);
- const html=rows.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0"><div><b>${esc(r.st.name)}</b><div class="muted">${r.due>0?'Abhi dena hai '+money(r.due):r.days+' din me '+money(Math.max(0,r.st.salary+r.due))+' dena hoga'}</div></div>${r.due>0?`<button class="primary" onclick="quickPay('${r.st.id}')">Pay</button>`:''}</div>`).join('')||'<div class="muted">Abhi kisi ki salary baaki nahi hai.</div>';
+ const html=rows.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0"><div><b>${esc(r.st.name)}</b><div class="muted">${r.due>0?'Total pending salary: '+money(r.due):r.days+' din baad payday · expected '+money(Math.max(0,r.st.salary+r.due))}</div></div>${r.due>0?`<button class="primary" onclick="quickPay('${r.st.id}')">Pay</button>`:''}</div>`).join('')||'<div class="muted">Abhi kisi ki salary baaki nahi hai.</div>';
  ['dueList','ovDue'].forEach(id=>{if(el(id))el(id).innerHTML=html})}
 function quickPay(id){go('salary');salaryStaff.value=id;salaryAmount.value=salaryInfo(db.staff.find(x=>x.id===id)).due;salaryDate.value=today();salaryAmount.scrollIntoView({block:'center'})}
 function editStaff(id){const st=db.staff.find(x=>x.id===id);editStaffId=id;staffName.value=st.name;staffSalary.value=st.salary;el('staffCycle').value=st.cycle;el(st.cycle==='weekly'?'staffWeekDay':'staffMonthDay').value=st.payDay;el('staffFrom').value=st.from;el('staffOpening').value=st.opening||'';cycleUI();el('staffSaveBtn').textContent='Save changes';staffName.scrollIntoView({block:'center'})}
@@ -1195,7 +1255,7 @@ function render(){db.staff.forEach(x=>{if(!x.cycle){x.cycle='monthly';x.payDay=1
   // Build staff tables and report charts only when their tabs are opened.
   // This avoids rebuilding hidden charts on every bill, expense or stock save.
   const activePage=document.querySelector('.page.active')?.id;
-  if(activePage==='salary'||activePage==='graphs'||activePage==='records')renderExtras();
+  if(activePage==='sale'||activePage==='salary'||activePage==='graphs'||activePage==='records')renderExtras();
 }
 
 function barGraph(el,items){let node=document.getElementById(el);if(!node)return;let max=Math.max(1,...items.map(x=>Math.abs(Number(x.value)||0)));node.innerHTML=items.length?items.map(x=>`<div class="graph-row"><span>${esc(x.label)}</span><div class="graph-track"><div class="graph-fill" style="width:${Math.max(0,Math.min(100,Math.abs(x.value)/max*100))}%;${x.color?`background:${x.color}`:''}"></div></div><span class="graph-value">${x.money===false?(x.value||0):money(x.value)}</span></div>`).join(''):'<div class="graph-empty">No data recorded yet.</div>'}
@@ -1836,10 +1896,11 @@ function cash(){
  const top=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,5),tm=top.length?top[0][1]:1;
  const rows=top.length?top.map(([k,v],i)=>'<div class="bz-row"><span>'+esc(k)+'</span><div class="bz-tr"><div class="bz-fl" style="width:'+(v/tm*100).toFixed(1)+'%;animation-delay:'+(.3+i*.1)+'s"></div></div>'+N(v)+'</div>').join(''):'<div class="bz-empty">Abhi is mahine koi kharcha save nahi hua.</div>';
  return '<div class="bz-grid">'+wal('','Cash balance',cb,d.cashSales,d.cashOut,ICO_C)+wal('u','UPI balance',ub,d.upiSales,d.upiOut,ICO_U)+'</div>'
- +'<div class="bz-grid" style="margin-top:12px"><div class="card bz-p"><h3>Paisa kahan gaya (is mahine)</h3>'
+ +'<div class="card bz-p" style="margin-top:16px"><h3>Paisa kahan gaya (is mahine)</h3>'
  +(out>0?'<div class="bz-don"><div class="bz-mid"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="42" fill="none" stroke="#f4f0e9" stroke-width="17"/>'+arcs+'</svg><div><b data-to="'+out+'">'+inr(out)+'</b><small>kul gaya</small></div></div><div class="bz-lg">'+segs.map(s=>'<div><i style="background:'+s[2]+'"></i>'+s[0]+N(s[1])+'</div>').join('')+'</div></div>':'<div class="bz-empty">Kharcha, stock ya salary save karte hi ye gol chart bharega.</div>')
- +'</div><div class="card bz-p" style="animation-delay:.1s"><h3>Pichhle 7 din: aaya vs gaya</h3><div class="bz-days">'+bars+'</div><div class="bz-key"><span><i style="background:#2F9E5B"></i>Aaya</span><span><i style="background:#C8962B"></i>Gaya</span></div></div></div>'
- +'<div class="card bz-p" style="margin-top:12px;animation-delay:.2s"><h3>Sabse bade kharche</h3>'+rows+'</div>';
+ +'</div>'
+ +'<div class="card bz-p" style="margin-top:14px;animation-delay:.1s"><h3>Sabse bade kharche</h3>'+rows+'</div>'
+ +'<div class="card bz-p" style="margin-top:14px;animation-delay:.2s"><h3>Pichhle 7 din: aaya vs gaya</h3><div class="bz-days">'+bars+'</div><div class="bz-key"><span><i style="background:#2F9E5B"></i>Aaya</span><span><i style="background:#C8962B"></i>Gaya</span></div></div>';
 }
 
 /* ---------- Salary & Staff ---------- */
@@ -1848,9 +1909,9 @@ function sal(){
  const rows=S.map(s=>{const paid=sum(P.filter(x=>x.staffId===s.id&&monthOf(x.date)===m),'amount'),sl=monthSalary(s),at=A.filter(x=>x.staffId===s.id&&monthOf(x.date)===m);
   return {s,paid,sl,due:Math.max(0,salaryInfo(s).due),p:at.filter(x=>x.status==='Present').length,a:at.filter(x=>x.status==='Absent').length}});
  const T=sum(rows,'sl'),Pd=sum(rows,'paid'),pc=T?Math.min(100,Pd/T*100):0;
- const head='<div class="bz-sum"><div class="t"><div><small>Kul salary</small>'+N(T)+'</div><div><small>Di gayi</small>'+N(Pd,'#7fe0a4')+'</div><div><small>Baaki</small>'+N(sum(rows,'due'),'#F4D9A0')+'</div></div><div class="bz-pb"><i style="width:'+pc.toFixed(1)+'%"></i></div><div style="font-size:12px;color:#e9e1d0;margin-top:8px">Is mahine '+Math.round(pc)+'% salary di ja chuki hai</div></div>';
+ const head='<div class="bz-sum"><div class="t"><div><small>Is mahine ki expected salary</small>'+N(T)+'</div><div><small>Is mahine paid</small>'+N(Pd,'#7fe0a4')+'</div><div><small>Ab tak pending</small>'+N(sum(rows,'due'),'#F4D9A0')+'</div></div><div class="bz-pb"><i style="width:'+pc.toFixed(1)+'%"></i></div><div style="font-size:12px;color:#e9e1d0;margin-top:8px">Is mahine ki expected salary me se '+Math.round(pc)+'% pay ho chuki hai</div></div>';
  const cards=rows.length?rows.map((r,i)=>{const p=r.sl?Math.min(1,r.paid/r.sl):0,full=r.sl>0&&r.paid>=r.sl,col=full?'#2F9E5B':r.paid>0?'#C8962B':'#D9534F';
-  const chip=full?['Salary poori','#E3F5EA','#1d7a45']:r.paid>0?['Kuch baaki','#FBF0D5','#8a6410']:['Abhi baaki','#FBE4E1','#a63a2e'],tot=r.p+r.a;
+  const chip=full?['Is mahine poori','#E3F5EA','#1d7a45']:r.paid>0?['Kuch payment hui','#FBF0D5','#8a6410']:['Payment baaki','#FBE4E1','#a63a2e'],tot=r.p+r.a;
   const ini=esc(r.s.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?');
   return '<div class="bz-st" style="--i:'+i+'"><div class="bz-av" style="--c:'+col+';--off:'+(226.2*(1-p)).toFixed(1)+'"><svg viewBox="0 0 92 92"><circle class="tr" cx="46" cy="46" r="36"/><circle class="ar" cx="46" cy="46" r="36"/></svg><span>'+ini+'</span></div><div class="bz-in"><strong>'+esc(r.s.name)+'</strong><div class="m">Di gayi '+inr(r.paid)+' / '+inr(r.sl)+'</div><span class="bz-chip" style="background:'+chip[1]+';color:'+chip[2]+'">'+chip[0]+(r.due>0?' · '+inr(r.due):'')+'</span><div class="bz-at" title="Present '+r.p+' · Absent '+r.a+'">'+(tot?'<i style="width:'+(r.p/tot*100).toFixed(1)+'%;background:#2F9E5B"></i><i style="width:'+(r.a/tot*100).toFixed(1)+'%;background:#D9534F"></i>':'')+'</div><div class="m" style="margin:4px 0 0;font-size:11px">Present '+r.p+' · Absent '+r.a+'</div></div></div>'}).join(''):'<div class="card bz-empty">Pehle neeche se staff add karo, phir yahan unke animated cards dikhenge.</div>';
  return head+'<div class="bz-grid" style="margin-top:12px">'+cards+'</div>';
@@ -1886,7 +1947,7 @@ function run(){
  try{
   if(id==='cash')mount('cash','bzCash',cash());
   else if(id==='salary')mount('salary','bzSal',sal());
-  else if(id==='inventory')mount('inventory','bzStk',hero());
+  else if(id==='sale')mount('sale','bzStk',hero());
  }catch(e){console.error('biz fx',e)}
 }
 const R1=window.render;
@@ -2852,4 +2913,40 @@ for(var i=0;i<28;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random
  try{var _d=totals(monthOf(today()));vaMeter(_d)}catch(e){}
 })();
 </script>
+<style id="all-device-fix">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;overflow-x:clip}
+img,svg,video,canvas{max-width:100%}
+.card,.grid>*,.two>*,.formgrid>*{min-width:0}
+.card:has(table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+input,select,textarea{max-width:100%}
+@media(max-width:900px),(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+@supports(padding:env(safe-area-inset-bottom)){@media(max-width:760px){body{padding-bottom:env(safe-area-inset-bottom)}}}
+html body .page table{display:table!important;width:100%!important}
+html body .page .card:has(table){overflow-x:auto!important}
+html body .page th,html body .page td{word-break:normal!important;overflow-wrap:normal!important}
+html body .page th{white-space:nowrap}
+@media(max-width:700px){
+html body .page table:has(#staffTable),html body .page #staffTable{display:block!important;width:100%!important;min-width:0!important}
+html body .page table:has(#staffTable) thead{display:none}
+html body .page #staffTable tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+html body .page #staffTable td{display:block;border:0!important;padding:0!important;text-align:left!important;font-size:14px}
+html body .page #staffTable td:first-child{grid-column:1/-1;font-weight:700;font-size:17px}
+html body .page #staffTable td:nth-child(2),html body .page #staffTable td[colspan]{grid-column:1/-1}
+html body .page #staffTable td:nth-child(3)::before{content:"Agli payday";display:block;font-size:11px;color:var(--muted)}
+html body .page #staffTable td:nth-child(4)::before{content:"Baaki / advance";display:block;font-size:11px;color:var(--muted)}
+html body .page #staffTable td:nth-child(5){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body .page #staffTable td:nth-child(5) button{width:100%;margin:0;min-height:44px}
+}
+</style>
 </body></html>
+
+<style id="velora-all-screen-fit-fix">
+html,body{max-width:100%;overflow-x:hidden}
+.app,main,.page,.section3d,.card,.grid,.two,.formgrid{min-width:0;max-width:100%}
+.page img,.page svg{max-width:100%}
+.page input,.page select,.page textarea,.page button{max-width:100%;box-sizing:border-box}
+@media(max-width:760px){.app{width:100%;padding:10px!important}.page{width:100%;overflow-wrap:anywhere}.page .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.page .two{grid-template-columns:minmax(0,1fr)!important}.page .formgrid{grid-template-columns:minmax(0,1fr)!important}.page .card{padding:13px!important}.page table{max-width:100%;display:block;overflow-x:auto}}
+@media(max-width:420px){.app{padding:8px!important}.page .grid{grid-template-columns:minmax(0,1fr)!important}.page .card{padding:11px!important}.page h1,.page h2,.page h3{overflow-wrap:anywhere}.page button{white-space:normal}.bz-sum .t{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px}.bz-sum b{font-size:clamp(15px,4.5vw,18px)!important}.bz-st{gap:9px;padding:11px}.bz-av{width:58px;height:58px}.bz-row{grid-template-columns:minmax(55px,82px) minmax(0,1fr) 65px}}
+@media(prefers-reduced-motion:reduce){#velora-all-screen-fit-fix~*{scroll-behavior:auto}}
+</style>
