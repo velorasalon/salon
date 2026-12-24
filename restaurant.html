@@ -2082,7 +2082,7 @@ function askConfirm(msg,onYes){
 <script type="module" id="cloud-js">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,getDocsFromCache,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,getDocsFromCache,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,serverTimestamp,query,where,Timestamp,CACHE_SIZE_UNLIMITED} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 window.__cloudStarted=true;
 
@@ -2096,8 +2096,8 @@ const firebaseConfig={
 };
 
 //<<SPLIT
-/* Cloud layout: shops/{uid}/parts/{id}. Small lists live in "core"; dated lists are split per month
-   (sales__2026-12) so one document never grows past Firestore's 1 MB limit. */
+/* Cloud layout: shops/{uid}/parts/{id}. Small lists live in "core"; dated lists are split per day
+   (sales__2026-12-24) so one document never grows past Firestore's 1 MB limit. */
 const DATED=['sales','purchases','expenses','salaryPayments','attendance','stockUsage'];
 function splitDb(d){
   const out=new Map(),core={};
@@ -2105,18 +2105,18 @@ function splitDb(d){
   out.set('core',JSON.stringify(core));
   const buckets={};
   DATED.forEach(k=>(d[k]||[]).forEach(r=>{
-    const m=(r&&typeof r.date==='string'&&/^\d{4}-\d{2}/.test(r.date))?r.date.slice(0,7):'0000-00';
+    const m=(r&&typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}/.test(r.date))?r.date.slice(0,10):'0000-00-00';
     (buckets[k+'__'+m]||(buckets[k+'__'+m]=[])).push(r);
   }));
   Object.keys(buckets).forEach(id=>out.set(id,JSON.stringify(buckets[id])));
   return out;
 }
 function joinDb(map){
-  const d={};DATED.forEach(k=>d[k]=[]);
+  const d={},seen=new Set();DATED.forEach(k=>d[k]=[]);
   map.forEach((json,id)=>{
     const v=JSON.parse(json);
     if(id==='core')Object.assign(d,v);
-    else{const k=id.split('__')[0];if(d[k])d[k].push(...v)}
+    else{const k=id.split('__')[0];if(d[k])v.forEach(r=>{const key=r&&r.id?k+'|'+r.id:null;if(key){if(seen.has(key))return;seen.add(key)}d[k].push(r)})}
   });
   return d;
 }
@@ -2127,10 +2127,10 @@ function start(){
   const auth=getAuth(app);
   let licenseInfo=null,isVeloraAdmin=false;
   let fs;
-  try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
+  try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager(),cacheSizeBytes:CACHE_SIZE_UNLIMITED})})}
   catch(e){fs=getFirestore(app)}
 
-  /* ---- Velora access: 7-day trial, first paid activation 90 days, monthly renewal 30 days ---- */
+  /* ---- Velora access: 7-day trial, monthly subscription 30 days ---- */
   const ADMIN_EMAIL='farooqpeerzade57@gmail.com';
   const TRIAL_DAYS=7,DAY_MS=86400000;
   const tsMs=t=>t&&typeof t.toMillis==='function'?t.toMillis():(t instanceof Date?t.getTime():0);
@@ -2176,7 +2176,7 @@ function start(){
       await setDoc(ref,{status:restored,paidUntil:restored==='paid'?d.blockedFromPaidUntil:null,trialStartedAt:restored==='trial'?d.blockedFromTrialStartedAt:null,updatedAt:serverTimestamp()}, {merge:true});
     }else if(o.status==='paid'){
       const days=Number(o.days);
-      if(days!==90&&days!==30)throw new Error('Invalid plan duration');
+      if(days!==30)throw new Error('Invalid plan duration');
       await setDoc(ref,{status:'paid',planDays:days,paidAt:serverTimestamp(),paidUntil:new Date(Date.now()+days*DAY_MS),updatedAt:serverTimestamp()}, {merge:true});
     }
     return {data:{success:true}};
@@ -2211,8 +2211,8 @@ function start(){
         const ref=doc(fs,'shops',uid,'parts',id);
         pending++;status();
         try{
-          if(t==='set')await setDoc(ref,{json:json,t:Date.now()});
-          else await deleteDoc(ref);
+          /* delete ki jagah khaali list, taaki doosre phone ko bhi badlav mile */
+          await setDoc(ref,{json:t==='set'?json:'[]',t:Date.now(),u:serverTimestamp()});
           if(t==='set')synced.set(id,json);else synced.delete(id);
           pending--;status();
         }catch(e){
@@ -2268,6 +2268,12 @@ function start(){
   window.addEventListener('beforeunload',e=>{if(user&&(pending>0||timer||failed||flushing)){e.preventDefault();e.returnValue='Cloud sync is still pending. Your local copy is kept; leave this page open until sync completes.';return e.returnValue;}});
 
   /* ---- load / apply cloud data ---- */
+  const cursorKey=()=>'velora_cursor_'+user.uid;
+  const readCursor=()=>{try{return Number(localStorage.getItem(cursorKey()))||0}catch(e){return 0}};
+  const writeCursor=v=>{try{localStorage.setItem(cursorKey(),String(v))}catch(e){}};
+  const newest=(snap,from)=>{let m=from;snap.forEach(x=>{const u=tsMs(x.data().u);if(u>m)m=u});return m};
+  const merge=(base,snap)=>{const m=new Map(base);snap.forEach(x=>{const j=x.data().json;if(typeof j!=='string')return;if(j==='[]')m.delete(x.id);else m.set(x.id,j)});return m};
+  const changedSince=c=>getDocsFromServer(query(partsRef(),where('u','>',Timestamp.fromMillis(Math.max(0,c-60000)))));
   const mapOf=snap=>{const m=new Map();snap.forEach(s=>{const j=s.data().json;if(typeof j==='string')m.set(s.id,j)});return m};
   function replaceDb(d){
     Object.keys(db).forEach(k=>delete db[k]);
@@ -2283,7 +2289,7 @@ function start(){
   function showSubscriptionLock(message){
     let box=$("veloraSubscriptionLock");
     if(!box){box=document.createElement('div');box.id='veloraSubscriptionLock';box.style.cssText='position:fixed;inset:0;z-index:99999;background:#260b12f5;color:#fff;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:system-ui';document.body.appendChild(box)}
-    box.innerHTML='<div style="max-width:390px;background:#451321;border:1px solid #d6ad55;border-radius:20px;padding:26px"><div style="font-size:34px">🔒</div><h2 style="color:#f4d9a0;margin:8px 0">Velora access paused</h2><p style="line-height:1.6">'+message+'</p><p style="font-weight:800;color:#f4d9a0">Payment contact: 76768 35297</p><p>Please pay one time and use this software for lifetime access.</p><button id="veloraLockLogout" style="padding:12px 20px;border:0;border-radius:10px;font-weight:800;background:#f4d9a0;color:#400f19">Logout</button></div>';
+    box.innerHTML='<div style="max-width:390px;background:#451321;border:1px solid #d6ad55;border-radius:20px;padding:26px"><div style="font-size:34px">🔒</div><h2 style="color:#f4d9a0;margin:8px 0">Velora access paused</h2><p style="line-height:1.6">'+message+'</p><p style="font-weight:800;color:#f4d9a0">Payment contact: 76768 35297</p><p>Monthly subscription pay karo aur 30 din tak software use karo.</p><button id="veloraLockLogout" style="padding:12px 20px;border:0;border-radius:10px;font-weight:800;background:#f4d9a0;color:#400f19">Logout</button></div>';
     $('veloraLockLogout').onclick=async()=>{try{await signOut(auth)}finally{location.reload()}};
   }
   function showTrialReminder(info){
@@ -2294,7 +2300,7 @@ function start(){
   async function loadVeloraAdminPanel(){
     const settings=$('settings');if(!settings||$('veloraAdminCard'))return;
     const card=document.createElement('div');card.className='card';card.id='veloraAdminCard';card.style.marginBottom='14px';
-    card.innerHTML='<h3 style="margin-top:0">Velora Owner Panel</h3><p class="muted">7-day free trial • First paid plan: 90 days • Monthly renewal: 30 days</p><button class="secondary" id="veloraRefreshClients" type="button" style="width:100%">Refresh client list</button><div id="veloraClientList" style="margin-top:12px">Loading clients…</div>';
+    card.innerHTML='<h3 style="margin-top:0">Velora Owner Panel</h3><p class="muted">7-day free trial • Monthly subscription: 30 days</p><button class="secondary" id="veloraRefreshClients" type="button" style="width:100%">Refresh client list</button><div id="veloraClientList" style="margin-top:12px">Loading clients…</div>';
     settings.insertBefore(card,settings.firstChild);
     $('veloraRefreshClients').onclick=refreshVeloraClients;
     await refreshVeloraClients();
@@ -2320,10 +2326,8 @@ function start(){
               await callSetClientStatus({uid:c.uid,status:'unblock'});
               toast('Client access checked and restored where still valid');
             }else{
-              const choice=prompt('Payment duration select karo:\n90 = First paid activation (90 days)\n30 = Monthly subscription (30 days)');
-              if(choice===null){action.disabled=false;return;}
-              const days=Number(String(choice).trim());
-              if(days!==90&&days!==30){toast('Sirf 90 ya 30 enter karo.');action.disabled=false;return;}
+              if(!confirm('Payment mil gaya? '+(c.email||c.uid)+' ko 30 din ka access dena hai?')){action.disabled=false;return;}
+              const days=30;
               await callSetClientStatus({uid:c.uid,status:'paid',days});
               toast(days+' days access activated');
             }
@@ -2347,20 +2351,34 @@ function start(){
     // First use Firestore's persistent on-device cache. A normal reload can
     // render the already-cached restaurant data without downloading every part
     // from the server again. If this device has no cached copy, fetch cloud data.
-    let snap=null;
-    try{snap=await getDocsFromCache(partsRef())}catch(cacheError){console.warn('Local Firestore cache unavailable; checking server',cacheError)}
-    const loadedFromCache=!!(snap&&!snap.empty);
-    if(!loadedFromCache){
-      snap=await getDocs(partsRef());
-      if(snap.empty&&snap.metadata.fromCache){
+    let cached=null;
+    try{cached=await getDocsFromCache(partsRef())}catch(cacheError){console.warn('Local Firestore cache unavailable',cacheError)}
+    const cursor=readCursor();
+    let parts=new Map(),cloudEmpty=false;
+    try{
+      if(cached&&!cached.empty&&cursor){
+        const changed=await changedSince(cursor);
+        parts=merge(merge(new Map(),cached),changed);
+        writeCursor(newest(changed,cursor));
+      }else{
+        const all=await getDocsFromServer(partsRef());
+        cloudEmpty=all.empty;
+        parts=merge(new Map(),all);
+        writeCursor(newest(all,1));
+      }
+    }catch(e){
+      console.warn('Server se check nahi hua',e);
+      if(!cached||cached.empty){
         user=null;
         AG.problem('Internet se cloud data verify nahi ho paya. Internet chalu karke dobara try karo.');
         return;
       }
+      parts=merge(new Map(),cached);
     }
     lastCloudCheck=Date.now();
-    if(!snap.empty){
-      applyCloud(mapOf(snap));
+    if(!cloudEmpty){
+      applyCloud(parts);
+      flush();
     }else{
       let old=null;try{old=localStorage.getItem(KEY)}catch(e){}
       let keep=false;
@@ -2386,9 +2404,11 @@ function start(){
     if(Date.now()-lastCloudCheck<CLOUD_CHECK_GAP)return;
     try{
       lastCloudCheck=Date.now();
-      const snap=await getDocs(partsRef());
-      if(snap.metadata.fromCache||snap.empty)return;
-      const m=mapOf(snap);
+      const c=readCursor();if(!c)return;
+      const snap=await changedSince(c);
+      if(snap.empty||pending>0||timer)return;
+      const m=merge(synced,snap);
+      writeCursor(newest(snap,c));
       if(sameMap(m,synced)||pending>0||timer)return;
       applyCloud(m);toast('Cloud se naya data aaya');
     }catch(e){}
