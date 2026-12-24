@@ -555,6 +555,51 @@ img,svg,canvas,video{max-width:100%}
 @media(max-width:700px){.salary-steps{grid-template-columns:1fr;gap:9px}.salary-step{padding:10px 12px}.salary-guide{margin:16px 0 24px!important;padding:15px!important}.salary-guide-head h3{font-size:18px}.salary-guide-tag{font-size:9px}.sales-payment-hint{font-size:10px;max-width:100%}}
 @media(max-width:380px){.salary-guide-head{align-items:flex-start}.salary-guide-tag{white-space:normal;text-align:center;max-width:84px}.salary-step{gap:8px}}
 </style>
+<style>
+#vaMeterCard{padding:18px 16px 16px;border-radius:20px;position:relative;overflow:hidden;background:linear-gradient(180deg,#fffdf8,#fff)}
+#vaMeterCard:before{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#f0c64b26,transparent 65%)}
+#vaMeterCard .mg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
+#vaMeterCard .mg-h h3{margin:0;font-family:Georgia,serif;font-size:17px;color:#3a0c18;white-space:nowrap}
+#vaMeterCard .mg-chip{white-space:nowrap;font-size:12px;font-weight:800;padding:6px 12px;border-radius:99px;display:inline-flex;gap:6px;align-items:center;background:#eee;color:#555}
+#vaMeterCard .mg-chip i{width:8px;height:8px;border-radius:50%;background:currentColor;display:block;animation:mgDot 1.6s infinite}
+#vaMeterCard .mg-chip.g{background:#e6f5ea;color:#1f7a3f}#vaMeterCard .mg-chip.y{background:#fff3d2;color:#8a6508}#vaMeterCard .mg-chip.r{background:#fdeaea;color:#b02a2a}
+#vaMeterCard .mg-gauge{position:relative;margin:6px auto 0;max-width:330px}
+#vaMeterCard .mg-gauge svg{width:100%;display:block;overflow:visible}
+#vaMeterCard .mg-arc{stroke-linecap:butt;transition:stroke-dasharray .9s cubic-bezier(.3,.7,.2,1)}
+#vaMeterCard .mg-needle{transform-origin:110px 108px;transform:rotate(-90deg);transition:transform 1.9s cubic-bezier(.22,1.25,.32,1)}
+#vaMeterCard .mg-glow{filter:drop-shadow(0 0 6px #f0c64baa)}
+#vaMeterCard .mg-num{text-align:center;margin-top:-4px;position:relative}
+#vaMeterCard .mg-val{font-family:Georgia,serif;font-size:clamp(30px,9vw,40px);font-weight:900;letter-spacing:-.5px;line-height:1.1}
+#vaMeterCard .mg-sub{font-size:13px;color:#7a6258;margin-top:4px}
+#vaMeterCard .mg-hd{margin:18px 0 4px;font-size:14px;font-weight:800;color:#3a0c18}
+#vaMeterCard .mg-say{font-size:13px;color:#7a6258;margin-bottom:11px;line-height:1.4}
+#vaMeterCard .mg-say b{color:#2a0a13}
+#vaMeterCard .mg-bar{display:flex;height:22px;border-radius:99px;overflow:hidden;background:#f1ebe0;box-shadow:inset 0 1px 3px #0001}
+#vaMeterCard .mg-bar div{height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1);position:relative}
+#vaMeterCard .mg-bar div:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff66 50%,transparent 70%);transform:translateX(-100%);animation:mgShine 3s infinite}
+#vaMeterCard .mg-rows{display:grid;gap:10px;margin-top:14px}
+#vaMeterCard .mg-r{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;opacity:0;transform:translateX(-10px);transition:opacity .5s ease,transform .5s ease}
+#vaMeterCard.mg-in .mg-r{opacity:1;transform:none}
+#vaMeterCard .mg-r i{width:14px;height:14px;border-radius:5px;display:block}
+#vaMeterCard .mg-r span{font-size:14px;color:#3a2a25;font-weight:600}
+#vaMeterCard .mg-r small{display:block;font-size:11px;color:#9a8478;font-weight:500;margin-top:1px}
+#vaMeterCard .mg-r b{font-size:15px;color:#2a0a13;text-align:right;display:block}
+#vaMeterCard .mg-r em{font-style:normal;font-size:11px;color:#9a8478;display:block;text-align:right;margin-top:1px}
+@keyframes mgDot{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes mgShine{0%,50%{transform:translateX(-100%)}80%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#vaMeterCard .mg-arc,#vaMeterCard .mg-needle,#vaMeterCard .mg-bar div,#vaMeterCard .mg-r{transition:none}#vaMeterCard .mg-bar div:after,#vaMeterCard .mg-chip i{animation:none}}
+</style><style>
+.vh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;border-radius:18px;margin:14px 0;background:linear-gradient(135deg,#5A1224,#2B0710);color:#F6D774}
+.vh h2{margin:0;color:#F6D774}.vh p{margin:4px 0 0;color:#f5e7c8;font-size:13px}.vh svg{width:92px;flex:none}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kp div{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--c,#C8962B);border-radius:12px;padding:10px;min-width:0}.kp small{display:block;color:var(--muted);font-size:11px}.kp b{font-size:15px}
+.bill{margin-top:14px;background:#fffdf6;color:#2A1218;border:2px dashed #C8962B;border-radius:14px;padding:16px}.bill div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.bill .tt{border-top:1px dashed #C8962B;margin-top:6px;padding-top:10px;font-size:22px;font-weight:800}
+#oMenu{min-width:0}.mt{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}.mt button{flex:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px;color:var(--muted);font-weight:650}.mt button[aria-selected=true]{color:#5A1224;border-bottom-color:#C8962B}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin:12px 0}.mg button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:82px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}.mg button[aria-pressed=true]{border:2px solid #5A1224;background:#fbf1dc}.mg b{font-size:13px}.mg small{color:var(--muted);margin-top:auto}
+.mg button{position:relative}.mg button[aria-pressed=true]{background:#5A1224!important;border:3px solid #E0AE35!important;color:#fff!important;box-shadow:0 6px 16px rgba(90,18,36,.35)}.mg button[aria-pressed=true] small{color:#F6D774}.mg button[aria-pressed=true] .vd{background:#fff}.mg button[aria-pressed=true]::after{content:"✓ Selected";position:absolute;top:6px;right:6px;background:#2e8b57;color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:20px}
+.cell{display:flex;flex-direction:column;gap:5px;min-width:0}.mg .sz{display:grid;gap:5px}.mg .sz button{flex-direction:row;justify-content:space-between;align-items:center;min-height:40px;padding:8px 10px}.mg .sz button[aria-pressed=true]::after{content:none}
+.vd{width:12px;height:12px;border:1.5px solid #2e7d32;display:grid;place-items:center}.vd:after{content:"";width:6px;height:6px;border-radius:50%;background:#2e7d32}.vd.nv{border-color:#a5342a}.vd.nv:after{background:#a5342a}
+.qs{display:flex;gap:6px}.qs input{text-align:center;min-width:0}.qs button{width:46px;flex:none;border-radius:10px;border:1px solid #C8962B;background:var(--paper);font-size:20px}
+</style>
 </head>
 <body><div id="authGate" role="dialog" aria-modal="true" aria-labelledby="agTitle"><div class="ag-card">
 <svg class="ag-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#d6aa35"/><circle cx="50" cy="50" r="42" fill="#171717" stroke="#f0c64b" stroke-width="2"/><path d="M25 28 L43 73 Q50 88 57 73 L76 28" fill="none" stroke="#f0c64b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 8l3 7 8 1-6 5 1 8-6-4-7 4 2-8-6-5 8-1z" fill="#ffffff"/></svg>
@@ -650,7 +695,7 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  </div><div class="month-pill" id="headerMonth">This month</div>
 </header>
 <nav id="nav">
- <button class="active" data-page="sale">Daily Work</button><button data-page="salary">Salary & Staff</button><button data-page="cash">Cash Management</button><button data-page="graphs">Graphs</button><button data-page="records">Monthly Records</button><button data-page="settings">Settings</button>
+ <button class="active" data-page="order">Customer Order</button><button data-page="sale">Daily Work</button><button data-page="dgraph">Daily Graph</button><button data-page="salary">Salary & Staff</button><button data-page="cash">Cash Management</button><button data-page="graphs">Graphs</button><button data-page="records">Monthly Records</button><button data-page="settings">Settings</button>
 </nav>
 <section id="home" class="page" hidden style="display:none!important">
  <div class="section-head"><div><h2>Welcome to Velora</h2><div class="muted">Your restaurant at a glance</div></div><span class="muted" id="todayLabel"></span></div>
@@ -774,7 +819,38 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Salary reminder</h2><div id="ovDue"></div></div>
  
 </section>
-<section id="sale" class="page active">
+<section id="order" class="page active">
+ <div class="vh"><div><h2>Customer Order</h2><p>Order likho, bill turant dekho</p></div><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M10 45h80c-2 20-20 30-40 30S12 65 10 45z" fill="#C8962B"/><path d="M16 45c4-22 64-22 68 0z" fill="#F4D9A0"/><path d="M36 20q-7-8 0-16M52 20q-7-8 0-16M68 20q-7-8 0-16" stroke="#F6D774" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+ <div class="card"><div class="formgrid">
+  <details class="full" style="border:1px solid var(--line);border-radius:12px;padding:12px"><summary style="font-weight:700;cursor:pointer">✎ Apna menu banayein</summary>
+  <p class="muted" style="font-size:12px">Jo item yahan jodoge, wahi menu mein dikhega.</p>
+  <div class="formgrid"><div class="field"><label for="mCat">Category</label><input id="mCat" placeholder="e.g. Biryani"></div><div class="field"><label for="mName">Item name</label><input id="mName"></div><div class="field"><label for="mPrice">Full price (₹)</label><input id="mPrice" type="number" min="0"></div><div class="field"><label for="mHalf">Half price (agar hai)</label><input id="mHalf" type="number" min="0"></div><div class="field"><label for="mQtr">Pav price (agar hai)</label><input id="mQtr" type="number" min="0"></div><div class="field"><label for="mVeg">Type</label><select id="mVeg"><option value="1">Veg</option><option value="">Non-veg</option></select></div><button type="button" class="primary full" id="mAdd">Menu mein jodo</button></div><div id="mList"></div></details>
+  <div class="full" id="oMenu" style="min-width:0"></div>
+  <div class="full" id="oSize"></div>
+  <div class="full note" id="oNames" aria-live="polite" style="margin:0;font-weight:700;overflow-wrap:anywhere"></div>
+  <div class="bill full" id="oBill" aria-live="polite" style="margin:0"></div>
+  <div class="field full"><label for="oItem">Menu mein nahi hai? Item ka naam likho</label><input id="oItem" list="oList" placeholder="e.g. Chicken Biryani"><datalist id="oList"></datalist></div>
+  <div class="field" style="display:none"><label for="oQty">Quantity</label><div class="qs"><button type="button" data-q="-1" aria-label="Quantity kam karo">−</button><input id="oQty" type="number" min="1" step="1" value="1"><button type="button" data-q="1" aria-label="Quantity badhao">+</button></div></div>
+  <div class="field" style="display:none"><label for="oPrice">Price per item (₹)</label><input id="oPrice" type="number" min="0" step="any"></div>
+  <div class="field full"><label for="oSum">Total price</label><input id="oSum" readonly style="font-size:22px;font-weight:800"></div>
+  <div class="field"><label for="oDate">Date</label><input id="oDate" type="date"></div>
+  <div class="field"><label for="oTime">Time</label><input id="oTime" type="time"></div>
+  <div class="field full"><label for="oPay">Payment</label><select id="oPay"><option value="Cash">Cash received</option><option value="UPI">UPI received</option><option value="Pending">Pending</option></select></div>
+  <div class="field full"><button class="primary" style="width:100%" id="oSave" type="button">Save order</button></div>
+ </div><div class="note">Order yahan save hota hai, Daily Work mein nahi dikhta.</div></div>
+<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Aaj ke orders</h3>
+<div id="oPayBox" aria-live="polite" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"></div>
+<div style="overflow:auto"><table><tbody id="oRows"></tbody></table></div>
+<div id="oTot" aria-live="polite" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:14px;border-radius:14px;background:#4a121d;color:#F4D9A0"></div></div>
+</section>
+<section id="dgraph" class="page">
+ <div class="vh"><div><h2>Kamai ka up-down (aaj)</h2><p>Kis time sale zyada, kis time kam</p></div><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M8 72h84" stroke="#F4D9A0" stroke-width="3"/><path d="M18 70V50h13v20zM43 70V34h13v36zM68 70V16h13v54z" fill="#C8962B"/><path d="M16 38 45 20 56 24 82 5" stroke="#F6D774" stroke-width="3" fill="none"/></svg></div>
+ <div class="kp" id="gSum"></div>
+ 
+ <div class="card"><div id="gBars" style="overflow-x:auto"></div><div id="gTap" class="note"></div><p class="muted" id="gNote" style="font-size:12px"></p></div>
+ <h3>Har time ki kamai</h3><div class="card" id="gList"></div>
+</section>
+<section id="sale" class="page">
  <div class="section-head"><div><h2>Daily Work</h2><div class="muted">Enter the restaurant's total daily sales — no orders or customer billing</div></div></div>
  <div class="card dw-box"><div class="dw-step"><b>1</b> Step 1 · Add total sales</div><div class="section3d"><div class="s3-copy"><div class="s3-kicker">DAILY REVENUE</div><h3>Daily Revenue Desk</h3><p>Record the day's total revenue manually. No customer orders or online ordering.</p></div><div class="s3-stage"><svg class="rm-ico" viewBox="0 0 100 100" aria-hidden="true"><g fill="url(#rmGold)" stroke="#8a6410" stroke-width="1.5"><ellipse cx="50" cy="80" rx="30" ry="9"/><rect x="20" y="62" width="60" height="18" stroke="none"/><ellipse cx="50" cy="62" rx="30" ry="9"/><ellipse cx="50" cy="46" rx="30" ry="9"/><ellipse cx="50" cy="30" rx="30" ry="9"/></g><text x="50" y="34" text-anchor="middle" font-size="12" font-family="Georgia" fill="#6E500B">₹</text></svg></div></div>
  <div class="two"><div class="card">
@@ -1243,11 +1319,11 @@ function render(){db.staff.forEach(x=>{if(!x.cycle){x.cycle='monthly';x.payDay=1
  if(todayNetEl)todayNetEl.textContent=money(todayTotal-dayExpenses-dayPurchases-daySalary);
  todayActivity.innerHTML=td.length?`<div style="overflow:auto"><table><tbody>${td.slice(-5).reverse().map(x=>`<tr><td>${esc(x.item)} × ${x.qty}</td><td>${x.method}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table></div>`:'No daily sales recorded yet.';
  snapSales.textContent=money(d.sales);snapCosts.textContent=money(d.expenses+d.purchases+d.salaries);snapProfit.textContent=money(d.profit);profitBar.style.width=(d.sales>0?Math.max(0,Math.min(100,d.profit/d.sales*100)):0)+'%';
- salePageTotal.textContent=money(todayTotal);document.getElementById('todayCashReceived').textContent=money(sum(td.filter(x=>x.method==='Cash'),'amount'));document.getElementById('todayUpiReceived').textContent=money(sum(td.filter(x=>x.method==='UPI'),'amount'));document.getElementById('todayPending').textContent=money(sum(td.filter(x=>x.method==='Pending'),'amount'));document.getElementById('todayActualReceived').textContent=money(sum(td.filter(x=>x.method==='Cash'),'amount')+sum(td.filter(x=>x.method==='UPI'),'amount'));saleBreakdown.textContent=`Cash ${money(sum(td.filter(x=>x.method==='Cash'),'amount'))} · UPI ${money(sum(td.filter(x=>x.method==='UPI'),'amount'))} · Pending ${money(sum(td.filter(x=>x.method==='Pending'),'amount'))}`;
+ salePageTotal.textContent=money(todayTotal);document.getElementById('todayCashReceived').textContent=money(sum(td.filter(x=>!x.order).filter(x=>x.method==='Cash'),'amount'));document.getElementById('todayUpiReceived').textContent=money(sum(td.filter(x=>!x.order).filter(x=>x.method==='UPI'),'amount'));document.getElementById('todayPending').textContent=money(sum(td.filter(x=>!x.order).filter(x=>x.method==='Pending'),'amount'));document.getElementById('todayActualReceived').textContent=money(sum(td.filter(x=>!x.order).filter(x=>x.method==='Cash'),'amount')+sum(td.filter(x=>!x.order).filter(x=>x.method==='UPI'),'amount'));saleBreakdown.textContent=`Cash ${money(sum(td.filter(x=>!x.order).filter(x=>x.method==='Cash'),'amount'))} · UPI ${money(sum(td.filter(x=>!x.order).filter(x=>x.method==='UPI'),'amount'))} · Pending ${money(sum(td.filter(x=>!x.order).filter(x=>x.method==='Pending'),'amount'))}`;
  let selected=recordMonth.value||m;recordMonth.value=selected;let rd=totals(selected);rSales.textContent=money(rd.sales);rExpenses.textContent=money(rd.expenses);rPurchases.textContent=money(rd.purchases);rProfit.textContent=money(rd.profit);rCash.textContent=money(rd.cashSales);rUpi.textContent=money(rd.upiSales);rPending.textContent=money(rd.pending);rCount.textContent=monthData(selected).sales.length;
  cashIn.textContent=money(d.cashSales);upiIn.textContent=money(d.upiSales);cashOut.textContent=money(d.cashOut);upiOut.textContent=money(d.upiOut);cashNet.textContent=money((Number(db.opening.cash)||0)+d.cashSales-d.cashOut);upiNet.textContent=money((Number(db.opening.upi)||0)+d.upiSales-d.upiOut);
  opts('stockItem',db.stock);opts('menuStockLink',db.stock,'No stock link');if(liveStockList){let stocks=stockTotals();liveStockList.innerHTML=stocks.length?stocks.map(x=>`<div class="stock-card"><small>${esc(x.name)}</small><br><strong class="${x.qty<=2?'stock-low':''}">${Number(x.qty.toFixed(2))} ${esc(x.unit||'units')}</strong><div class="muted">${x.qty<=2?'Low stock · check purchase':'Available'}</div></div>`).join(''):'<div class="muted">Add purchases to begin tracking stock.</div>';}
- let sales=monthData(selected).sales.slice().reverse();salesTable.innerHTML=sales.length?sales.map(x=>`<tr><td>${x.date}</td><td>${esc(x.item)}</td><td>${x.qty}</td><td>${x.method}</td><td>${money(x.amount)}</td><td style="white-space:nowrap"><button class="rcpt-btn" onclick="showReceipt('${x.id}')">Receipt</button> <button class="danger" onclick="removeEntry('sales','${x.id}')">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No daily sales recorded for this month</td></tr>';
+ let sales=monthData(selected).sales.filter(x=>!x.order).slice().reverse();salesTable.innerHTML=sales.length?sales.map(x=>`<tr><td>${x.date}</td><td>${esc(x.item)}</td><td>${x.qty}</td><td>${x.method}</td><td>${money(x.amount)}</td><td style="white-space:nowrap"><button class="rcpt-btn" onclick="showReceipt('${x.id}')">Receipt</button> <button class="danger" onclick="removeEntry('sales','${x.id}')">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No daily sales recorded for this month</td></tr>';
  let pur=db.purchases.slice().reverse();purchaseTable.innerHTML=pur.length?pur.map(x=>`<tr><td>${x.date}</td><td>${esc(x.item||'Purchase')}</td><td>${x.qty?x.qty+' '+esc(x.unit||''): '—'}</td><td>${x.method}</td><td>${money(x.cost)}</td><td><button class="danger" onclick="removeEntry('purchases','${x.id}')">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No purchases yet</td></tr>';
  let ex=db.expenses.filter(x=>monthOf(x.date)===selected).slice().reverse();expenseTable.innerHTML=ex.length?ex.map(x=>`<tr><td>${x.date}</td><td>${esc(x.name)}</td><td>${x.method}</td><td>${money(x.amount)}</td><td><button class="danger" onclick="removeEntry('expenses','${x.id}')">×</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No expenses for this month</td></tr>';
  let months=[...new Set([...db.sales,...db.purchases,...db.expenses,...(db.salaryPayments||[])].map(x=>monthOf(x.date)))].sort().reverse();if(!months.includes(m))months.unshift(m);monthsTable.innerHTML=months.map(mm=>{let t=totals(mm);return `<tr><td>${new Date(mm+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</td><td>${money(t.sales)}</td><td>${money(t.expenses)}</td><td>${money(t.purchases)}</td><td>${money(t.salaries)}</td><td>${money(t.profit)}</td><td><button class="danger" title="Delete this month's records" onclick="deleteMonth('${mm}')">×</button></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No monthly records yet</td></tr>';
@@ -2006,7 +2082,7 @@ function askConfirm(msg,onYes){
 <script type="module" id="cloud-js">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,getDocsFromCache,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 window.__cloudStarted=true;
 
@@ -2268,13 +2344,21 @@ function start(){
   async function afterLogin(){
     const access=await callEnsureAccess();licenseInfo=access.data;isVeloraAdmin=!!licenseInfo.isAdmin;
     if(!licenseInfo.allowed){user=null;showSubscriptionLock('Your trial or paid subscription has expired, or this account has been blocked. Contact Velora owner to renew access.');return}
-    const snap=await getDocs(partsRef());
-    lastCloudCheck=Date.now();
-    if(snap.empty&&snap.metadata.fromCache){
-      user=null;
-      AG.problem('Internet se cloud data verify nahi ho paya. Internet chalu karke dobara try karo.');
-      return;
+    // First use Firestore's persistent on-device cache. A normal reload can
+    // render the already-cached restaurant data without downloading every part
+    // from the server again. If this device has no cached copy, fetch cloud data.
+    let snap=null;
+    try{snap=await getDocsFromCache(partsRef())}catch(cacheError){console.warn('Local Firestore cache unavailable; checking server',cacheError)}
+    const loadedFromCache=!!(snap&&!snap.empty);
+    if(!loadedFromCache){
+      snap=await getDocs(partsRef());
+      if(snap.empty&&snap.metadata.fromCache){
+        user=null;
+        AG.problem('Internet se cloud data verify nahi ho paya. Internet chalu karke dobara try karo.');
+        return;
+      }
     }
+    lastCloudCheck=Date.now();
     if(!snap.empty){
       applyCloud(mapOf(snap));
     }else{
@@ -2939,6 +3023,104 @@ html body .page #staffTable td:nth-child(5){grid-column:1/-1;display:grid;grid-t
 html body .page #staffTable td:nth-child(5) button{width:100%;margin:0;min-height:44px}
 }
 </style>
+<script>
+(()=>{const $=id=>document.getElementById(id);
+const cart=[];
+function nowTime(){return new Date().toTimeString().slice(0,5)}
+const orderCount=l=>new Set(l.map(x=>x.orderId||x.id)).size;
+function draw(){
+ const r=db.sales.filter(x=>x.order&&x.date===today()).reverse(),t=m=>money(sum(r.filter(x=>!m||x.method===m),'amount'));
+ $('oPayBox').innerHTML=['Cash','UPI','Pending'].map(m=>`<div class="note" style="margin:0"><small>${m}</small><br><b style="font-size:16px">${t(m)}</b></div>`).join('');
+ $('oTot').innerHTML=`<span>Aaj ka total<br><small>${new Set(r.map(x=>x.orderId||x.id)).size} order, ${sum(r,'qty')} item</small></span><b style="font-size:22px">${t()}</b>`;
+ $('oRows').innerHTML=r.map(x=>`<tr><td>${esc(x.item)} × ${esc(x.qty)}<br><small class="muted">${esc(x.time)} ${esc(x.method)}</small></td><td>${money(x.amount)}</td><td style="white-space:nowrap"><button class="rcpt-btn" onclick="showReceipt('${x.id}')">Bill</button> <button class="danger" aria-label="Delete order" onclick="removeEntry('sales','${x.id}')">×</button></td></tr>`).join('')||'<tr><td class="empty">Aaj koi order nahi.</td></tr>';
+ $('oList').innerHTML=[...new Set(db.sales.filter(x=>x.order).map(x=>x.item))].map(n=>`<option value="${esc(n)}">`).join('');
+}
+let cat='';
+const own=()=>(db.menu||[]).filter(x=>x.cat&&x.name);
+const menuNow=()=>{const o={};own().forEach(x=>(o[x.cat]||(o[x.cat]=[])).push(x.name));return o};
+const lastPrice=n=>{const m=own().find(x=>x.name===n&&x.price);if(m)return m.price;const x=db.sales.filter(x=>x.order&&x.item===n).pop();return x?x.amount/x.qty:''};
+function drawMenu(){const M=menuNow();if(!M[cat])cat=Object.keys(M)[0];
+ oMenu.innerHTML=!cat?'<div class="empty">Menu abhi khali hai. Apna menu banayein khol kar item jodo.</div>':'<div class="mt" role="tablist">'+Object.keys(M).map(c=>`<button type="button" role="tab" aria-selected="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('')+'</div><div class="mg">'+(M[cat]||[]).map(n=>{const p=lastPrice(n),m=own().find(x=>x.name===n),nv=!!m&&!m.veg;return `<button type="button" data-n="${esc(n)}" aria-pressed="${cart.some(x=>(x.base||x.item)===n)}"><span class="vd${nv?' nv':''}" title="${nv?'Non-veg':'Veg'}"></span><b>${esc(n)}</b><small>${p?money(p):'Price daalein'}${m&&(m.half||m.qtr)?' (size chuno)':''}</small></button>`}).join('')+'</div>';
+ mList.innerHTML=own().map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(x.name)} (${esc(x.cat)}) ${x.price?money(x.price):''}</span><button type="button" class="danger" data-del="${x.id}" aria-label="Item hatao">×</button></div>`).join('');
+ mCat.setAttribute('list','mCats');mCat.parentNode.querySelector('datalist')?.remove();mCat.insertAdjacentHTML('afterend','<datalist id="mCats">'+Object.keys(M).map(c=>`<option value="${esc(c)}">`).join('')+'</datalist>');
+}
+mAdd.addEventListener('click',()=>{const c=mCat.value.trim(),n=mName.value.trim();if(!c||!n)return toast('Category aur item name likho');
+ const old=own().find(x=>x.name.toLowerCase()===n.toLowerCase()),before=db.menu.slice();
+ const v={id:old?old.id:uid(),cat:c,name:old?old.name:n,price:+mPrice.value||0,half:+mHalf.value||0,qtr:+mQtr.value||0,veg:!!mVeg.value};
+ if(old)db.menu[db.menu.indexOf(old)]=v;else db.menu.push(v);
+ cat=c;if(!save()){db.menu=before;return}mName.value=mPrice.value=mHalf.value=mQtr.value='';drawMenu();toast(old?'Item ka rate badal gaya':'Item menu mein jud gaya')});
+let sizeFor='';
+function drawSizes(){
+ oMenu.querySelectorAll('.sz').forEach(e=>e.remove());
+ own().filter(m=>(m.half||m.qtr)&&(m.name===sizeFor||cart.some(x=>x.base===m.name))).forEach(m=>{
+  const card=oMenu.querySelector(`[data-n="${CSS.escape(m.name)}"]`);if(!card)return;
+  if(!card.parentNode.classList.contains('cell')){const w=document.createElement('div');w.className='cell';card.replaceWith(w);w.append(card)}
+  card.parentNode.insertAdjacentHTML('beforeend','<div class="sz">'+[['Full',m.price],['Half',m.half],['Pav',m.qtr]].filter(a=>a[1]).map(([z,p])=>{const on=cart.some(x=>x.item===m.name+' ('+z+')');return `<button type="button" data-z="${z}" data-zp="${p}" data-base="${esc(m.name)}" aria-pressed="${on}"><span>${on?'✓ ':''}${z}</span><b>${money(p)}</b></button>`}).join('')+'</div>');
+ });
+}
+oMenu.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const base=b.dataset.base,item=base+' ('+b.dataset.z+')',k=cart.findIndex(x=>x.item===item);sizeFor=base;if(k>=0)cart.splice(k,1);else cart.push({item,base,qty:1,price:+b.dataset.zp});drawBill()});
+mList.addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;db.menu=db.menu.filter(x=>x.id!==id);save();drawMenu()});
+function markMenu(){oMenu.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',cart.some(x=>(x.base||x.item)===b.dataset.n)))}
+oMenu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.z)return;if(b.dataset.c){cat=b.dataset.c;return drawMenu()}const n=b.dataset.n,m=own().find(x=>x.name===n);if(m&&(m.half||m.qtr)){sizeFor=n;drawSizes();return}sizeFor='';const c=cart.find(x=>x.item===n);if(c)cart.splice(cart.indexOf(c),1);else cart.push({item:n,qty:1,price:Number(lastPrice(n))||0});drawBill()});
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{oQty.value=Math.max(1,(+oQty.value||1)+ +b.dataset.q);drawBill()}));
+function typed(){const item=oItem.value.trim();return item?{item,qty:Number(oQty.value),price:Number(oPrice.value)}:null}
+function drawBill(){
+ markMenu();drawSizes();
+ const t=typed(),all=t?[...cart,t]:cart,total=all.reduce((a,x)=>a+x.qty*x.price||a,0);
+ oSum.value=money(total);
+ oNames.textContent=all.length?all.map(x=>x.item+(x.qty>1?' ×'+x.qty:'')).join(' + '):'Koi item select nahi hai';
+ oBill.innerHTML=`<div><b>Bill</b><span>${esc(oTime.value)}</span></div>`+(cart.map((x,k)=>`<div style="align-items:center"><span style="flex:1;min-width:0;overflow-wrap:anywhere"><button type="button" class="danger" data-rm="${k}" aria-label="Item hatao">×</button> ${esc(x.item)}<br><input type="number" min="0" data-p="${k}" value="${x.price||''}" placeholder="Price" aria-label="Price" style="width:80px;padding:6px"></span><span class="qs" style="align-items:center"><button type="button" data-k="${k}" data-d="-1" aria-label="Kam karo">−</button><b>${x.qty}</b><button type="button" data-k="${k}" data-d="1" aria-label="Badhao">+</button></span><b style="min-width:62px;text-align:right">${money(x.qty*x.price)}</b></div>`).join(''))+(t?`<div><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(t.item)}</span><span class="qs" style="align-items:center"><button type="button" data-tq="-1" aria-label="Kam karo">−</button><b>${t.qty}</b><button type="button" data-tq="1" aria-label="Badhao">+</button></span><b>${money(t.qty*t.price)}</b></div>`:'')+(all.length?'':'<div>Menu se items chuno</div>')+`<div class="tt"><span>Total</span><span>${money(total)}</span></div>`;
+}
+oBill.addEventListener('click',e=>{const q=e.target.closest('[data-tq]');if(q){oQty.value=Math.max(1,(+oQty.value||1)+ +q.dataset.tq);return drawBill()}const r=e.target.closest('[data-rm]');if(r){cart.splice(+r.dataset.rm,1);return drawBill()}const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;cart[k].qty+=+b.dataset.d;if(cart[k].qty<1)cart.splice(k,1);drawBill()});
+oBill.addEventListener('change',e=>{if(e.target.dataset.p===undefined)return;cart[+e.target.dataset.p].price=Math.max(0,+e.target.value||0);drawBill()});
+oItem.addEventListener('input',()=>{const p=lastPrice(oItem.value.trim());if(p)oPrice.value=p});
+[oItem,oQty,oPrice,oTime].forEach(e=>e.addEventListener('input',drawBill));
+oItem.addEventListener('change',()=>{const n=oItem.value.trim();if(!n)return;const c=cart.find(x=>x.item===n);if(c)c.qty++;else cart.push({item:n,qty:1,price:Number(lastPrice(n))||0});oItem.value=oPrice.value='';drawBill()});
+function addOrder(){
+ const t=typed(),all=t?[...cart,t]:[...cart];
+ if(!all.length)return toast('Item chuno ya likho');
+ if(all.some(x=>!(x.qty>0)||!(x.price>0)))return toast('Har item ka price aur quantity bharo');
+ if(!oDate.value||!oTime.value)return toast('Date aur time chuno');
+ const orderId=uid(),n=db.sales.length;
+ all.forEach(x=>db.sales.push({id:uid(),orderId,date:oDate.value,time:oTime.value,item:x.item,qty:x.qty,amount:x.qty*x.price,method:oPay.value,order:true}));
+ if(!save()){db.sales.splice(n);return;}
+ render();draw();drawDaily();cart.length=0;oItem.value='';oPrice.value='';oQty.value=1;oDate.value=today();oTime.value=nowTime();drawBill();toast('Order saved');
+}
+oDate.value=today();oTime.value=nowTime();
+oSave.addEventListener('click',addOrder);
+
+document.querySelector('[data-page="order"]').addEventListener('click',()=>{oDate.value=today();oTime.value=nowTime()});
+function drawDaily(){
+ const rows=db.sales.filter(x=>x.date===today()),h=Array(24).fill(0);let old=0,total=0;
+ rows.forEach(x=>{const a=+x.amount||0;total+=a;if(x.time)h[+x.time.slice(0,2)]+=a;else old+=a});
+ const orders=rows.filter(x=>x.order),oAmt=orders.reduce((a,x)=>a+(+x.amount||0),0),qty=orders.reduce((a,x)=>a+(+x.qty||0),0);
+ const kp=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
+ gSum.innerHTML=kp('Aaj ke orders',orderCount(orders))+kp('Items bike',qty)+kp('Orders ki kamai',money(oAmt))+kp('Daily Work sale',money(total-oAmt))+kp('Aaj ki total',money(total))+kp('Average order',money(orders.length?Math.round(oAmt/orderCount(orders)):0));
+ gNote.textContent=old?`${money(old)} ki sale bina time ke hai, isliye graph mein nahi hai.`:'';
+ const used=h.map((v,i)=>v?i:-1).filter(i=>i>=0),t=i=>(i%12||12)+(i<12?'AM':'PM');
+ if(!used.length){gBars.innerHTML='<div class="empty">Aaj ki sale abhi nahi hai. Order ya sale add karo.</div>';gTap.textContent='';gList.innerHTML='';return}
+ const hi=used.reduce((a,b)=>h[b]>h[a]?b:a),lo=used.reduce((a,b)=>h[b]<h[a]?b:a),max=h[hi];
+ const tm=v=>{const [a,b]=v.split(':');return (a%12||12)+':'+b+(a<12?'AM':'PM')};
+ const grp=new Map();rows.filter(x=>x.time).sort((a,b)=>a.time.localeCompare(b.time)).forEach(x=>{const k=x.orderId||x.id,p=grp.get(k)||{l:tm(x.time),v:0};p.v+=+x.amount||0;grp.set(k,p)});let pts=[...grp.values()];
+ if(pts.length>20)pts=used.map(i=>({l:t(i),v:h[i]}));
+ const n=pts.length,top=Math.max(...pts.map(p=>p.v),1),low=Math.min(...pts.map(p=>p.v));
+ const X=k=>n>1?45+k*300/(n-1):195,Y=v=>170-v/top*130,line=pts.map((p,k)=>X(k)+','+Y(p.v)).join(' '),short=v=>v>=1000?'₹'+(v/1000).toFixed(1).replace('.0','')+'k':'₹'+v;
+ const hp=pts.findIndex(p=>p.v===top),lp=low<top?pts.findIndex(p=>p.v===low):-1,step=Math.ceil(n/5);
+ let g='';
+ [0,.5,1].forEach(f=>g+=`<path d="M45 ${Y(top*f)}H345" stroke="#C8962B" opacity=".3" stroke-dasharray="4"/><text x="38" y="${Y(top*f)+3}" font-size="9" text-anchor="end" fill="currentColor">${short(Math.round(top*f))}</text>`);
+ if(n>1)g+=`<polygon points="45,170 ${line} 345,170" fill="#C8962B" opacity=".2"/><polyline points="${line}" fill="none" stroke="#6a1b2e" stroke-width="3" stroke-linejoin="round"/>`;
+ pts.forEach((p,k)=>{g+=`<circle cx="${X(k)}" cy="${Y(p.v)}" r="${k===hp||k===lp?7:5}" fill="${k===hp?'#2e8b57':k===lp?'#d9534f':'#F4D9A0'}" stroke="#6a1b2e" stroke-width="2"/><circle cx="${X(k)}" cy="${Y(p.v)}" r="13" fill="transparent" data-m="${p.l} par kamai: ${money(p.v)}"/>`+(k%step?'':`<text x="${X(k)}" y="190" font-size="9" text-anchor="${k===n-1&&n>1?'end':'middle'}" fill="currentColor">${p.l}</text>`)});
+ [[hp,'Sabse zyada','#2e7d32'],[lp,'Sabse kam','#B94B3D']].forEach(([k,txt,c])=>{if(k>=0)g+=`<text x="${Math.min(295,Math.max(80,X(k)))}" y="${Y(pts[k].v)-14}" font-size="11" font-weight="700" text-anchor="middle" fill="${c}">${txt} ${short(pts[k].v)}</text>`});
+ gBars.innerHTML=`<svg viewBox="0 0 360 196" style="width:100%" role="img" aria-label="Aaj ki live sales">${g}</svg>`;
+ gTap.textContent='Kisi bhi dot ko dabao, us time ki kamai yahan dikhegi.';
+ gList.innerHTML=used.map(i=>`<div style="display:grid;grid-template-columns:68px 1fr auto;gap:10px;align-items:center;padding:8px 0"><span>${i===hi?'👑':''}${t(i)}</span><div style="background:#f2eee6;border-radius:9px"><div style="height:14px;border-radius:9px;background:linear-gradient(90deg,#C8962B,#F4D9A0);width:${h[i]/max*100}%"></div></div><b>${money(h[i])}</b></div>`).join('');
+}
+gBars.addEventListener('click',e=>{if(e.target.dataset.m)gTap.textContent=e.target.dataset.m});
+setInterval(drawDaily,30000);document.querySelector('[data-page="dgraph"]').addEventListener('click',drawDaily);drawDaily();
+new MutationObserver(()=>{drawDaily();draw();drawMenu();drawBill()}).observe($('salesTable'),{childList:true});
+drawMenu();draw();drawBill();
+})();
+</script>
 </body></html>
 
 <style id="velora-all-screen-fit-fix">
