@@ -600,6 +600,19 @@ img,svg,canvas,video{max-width:100%}
 .vd{width:12px;height:12px;border:1.5px solid #2e7d32;display:grid;place-items:center}.vd:after{content:"";width:6px;height:6px;border-radius:50%;background:#2e7d32}.vd.nv{border-color:#a5342a}.vd.nv:after{background:#a5342a}
 .qs{display:flex;gap:6px}.qs input{text-align:center;min-width:0}.qs button{width:46px;flex:none;border-radius:10px;border:1px solid #C8962B;background:var(--paper);font-size:20px}
 </style>
+<style>
+.pr{border-radius:18px;padding:14px;margin:12px 0;color:#fff;box-shadow:0 10px 24px rgba(74,18,29,.25)}.pr h3{margin:0;font-size:18px;color:inherit}
+.pr.bad{background:linear-gradient(135deg,#b3261e,#6a1b2e)}.pr.ok{background:linear-gradient(135deg,#2e9e5b,#176b3a)}.pr.soon{background:linear-gradient(135deg,#d99a1e,#a86b00)}
+.rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rate b{font-size:18px;flex:1}.rate span{background:#4a121d;color:#F4D9A0;border-radius:20px;padding:5px 12px;font-weight:800}.rate button{border:1px solid var(--line);background:none;color:inherit;border-radius:10px;padding:5px 8px}
+.pr-bell{display:inline-block;animation:prb 1.4s ease-in-out infinite}@keyframes prb{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.pr-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fff;color:#3a0f18;border-radius:14px;padding:10px;margin-top:10px}
+.pr-who{display:flex;gap:10px;align-items:center}.pr-who small{display:block;opacity:.7}.pr-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#F4D9A0;font-weight:800}
+.pr-row strong{font-size:20px}.pr-amt{display:block;width:100%;font-weight:700;font-size:13px}.pr-amt input{width:100%;box-sizing:border-box;margin-top:4px;font-size:20px;padding:10px;border-radius:12px;border:2px solid #C8962B}
+.pr-btns{display:flex;gap:8px;width:100%}.pr-btns button{flex:1;border:0;border-radius:12px;padding:12px 6px;font-weight:700;background:#4a121d;color:#F4D9A0}
+#dhCard{display:none!important}.pr-row select,#s2Att select{width:100%}#dhList .row button{min-height:64px;font-size:15px}
+#gSum div{border-top-width:5px;text-align:center}#gSum b{font-size:22px}#gSum div:nth-child(2){--c:#cf5366}#gSum div:nth-child(3){--c:#2e9e5b}#gSum div:nth-child(5){--c:#6a1b2e}
+@media(prefers-reduced-motion:reduce){.pr-bell{animation:none}}
+</style>
 </head>
 <body><div id="authGate" role="dialog" aria-modal="true" aria-labelledby="agTitle"><div class="ag-card">
 <svg class="ag-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#d6aa35"/><circle cx="50" cy="50" r="42" fill="#171717" stroke="#f0c64b" stroke-width="2"/><path d="M25 28 L43 73 Q50 88 57 73 L76 28" fill="none" stroke="#f0c64b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 8l3 7 8 1-6 5 1 8-6-4-7 4 2-8-6-5 8-1z" fill="#ffffff"/></svg>
@@ -695,7 +708,7 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  </div><div class="month-pill" id="headerMonth">This month</div>
 </header>
 <nav id="nav">
- <button class="active" data-page="order">Customer Order</button><button data-page="sale">Daily Work</button><button data-page="dgraph">Daily Graph</button><button data-page="salary">Salary & Staff</button><button data-page="cash">Cash Management</button><button data-page="graphs">Graphs</button><button data-page="records">Monthly Records</button><button data-page="settings">Settings</button>
+ <button class="active" data-page="order">🍽️ Customer Order</button><button data-page="dgraph">📊 Daily Graph</button><button data-page="sale">📝 Daily Work</button><button data-page="salary">Salary & Staff</button><button data-page="cash">Cash Management</button><button data-page="graphs">Graphs</button><button data-page="records">Monthly Records</button><button data-page="settings">Settings</button>
 </nav>
 <section id="home" class="page" hidden style="display:none!important">
  <div class="section-head"><div><h2>Welcome to Velora</h2><div class="muted">Your restaurant at a glance</div></div><span class="muted" id="todayLabel"></span></div>
@@ -845,10 +858,20 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
 </section>
 <section id="dgraph" class="page">
  <div class="vh"><div><h2>Kamai ka up-down (aaj)</h2><p>Kis time sale zyada, kis time kam</p></div><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M8 72h84" stroke="#F4D9A0" stroke-width="3"/><path d="M18 70V50h13v20zM43 70V34h13v36zM68 70V16h13v54z" fill="#C8962B"/><path d="M16 38 45 20 56 24 82 5" stroke="#F6D774" stroke-width="3" fill="none"/></svg></div>
+ 
+ 
+ <div class="card" hidden id="dhCard" style="margin:14px 0">
+  <h2 style="margin:0">👨‍🍳 Aaj ka staff hisab</h2><p class="muted">① Hazri chuno ② Paise do ③ "Paise de diye" dabao</p>
+  <div class="field"><label>Tareekh</label><input id="dhDate" type="date" onchange="renderDaily()"></div>
+  <div id="dhSum" class="note" style="padding:11px"></div><div id="dhList"></div>
+ </div>
  <div class="kp" id="gSum"></div>
+ <div id="gDay"></div>
+ 
  
  <div class="card"><div id="gBars" style="overflow-x:auto"></div><div id="gTap" class="note"></div><p class="muted" id="gNote" style="font-size:12px"></p></div>
  <h3>Har time ki kamai</h3><div class="card" id="gList"></div>
+  <div id="payRemind"></div>
 </section>
 <section id="sale" class="page">
  <div class="section-head"><div><h2>Daily Work</h2><div class="muted">Enter the restaurant's total daily sales — no orders or customer billing</div></div></div>
@@ -1016,8 +1039,8 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
  <div class="two">
   <div class="card"><h3 style="margin-top:0">Step 1 · Naya staff add karein</h3><p class="muted" style="margin-top:-5px">Example: Cook, waiter, cleaner ya manager.</p>
    <div class="field"><label>Staff ka naam</label><input id="staffName" placeholder="Jaise: Ramesh / Cook"></div>
-   <div class="formgrid"><div class="field"><label>Salary kitni baar dete hain?</label><select id="staffCycle" onchange="cycleUI()"><option value="monthly">Har mahine</option><option value="weekly">Har hafte</option></select></div><div class="field"><label>Salary amount (₹) <span id="cycleUnit">per mahina</span></label><input id="staffSalary" type="number" min="0"></div></div>
-   <div class="field" id="monthDayBox"><label>Har mahine kis tareekh ko salary deni hai?</label><input id="staffMonthDay" type="number" min="1" max="31" value="1"></div>
+   <div class="formgrid"><div class="field"><label>Salary kitni baar dete hain?</label><select id="staffCycle" onchange="cycleUI()"><option value="daily">Roz (aaj ka aaj)</option><option value="monthly">Har mahine</option><option value="weekly">Har hafte</option></select></div><div class="field"><label>Salary amount (₹) <span id="cycleUnit">per din</span></label><input id="staffSalary" type="number" min="0"></div></div>
+   <div class="field" id="monthDayBox" hidden><label>Har mahine kis tareekh ko salary deni hai?</label><input id="staffMonthDay" type="number" min="1" max="31" value="1"></div>
    <div class="field" id="weekDayBox" hidden><label>Har hafte kis din salary deni hai?</label><select id="staffWeekDay"><option value="1">Somvar</option><option value="2">Mangalvar</option><option value="3">Budhvar</option><option value="4">Guruvar</option><option value="5">Shukravar</option><option value="6">Shanivar</option><option value="0">Ravivar</option></select></div>
    <div class="formgrid"><div class="field"><label>Salary ka hisaab kis date se shuru karein?</label><input id="staffFrom" type="date"></div><div class="field"><label>Pehle se salary baaki hai? (₹) — nahi to 0</label><input id="staffOpening" type="number" placeholder="0"></div></div>
    <button class="primary" style="width:100%" id="staffSaveBtn" onclick="addStaff()">Staff save karein</button>
@@ -1203,26 +1226,83 @@ function addSale(){let amount=Number(saleAmount.value),date=parseDateInput(saleD
 let editStaffId=null;
 const DAYS=['Ravivar','Somvar','Mangalvar','Budhvar','Guruvar','Shukravar','Shanivar'];
 const el=id=>document.getElementById(id);
-function cycleUI(){const w=el('staffCycle').value==='weekly';el('weekDayBox').hidden=!w;el('monthDayBox').hidden=w;el('cycleUnit').textContent=w?'per hafta':'per mahina'}
+function cycleUI(){const w=el('staffCycle').value==='weekly';const c=el('staffCycle').value;el('weekDayBox').hidden=!w;el('monthDayBox').hidden=c!=='monthly';el('cycleUnit').textContent=c==='daily'?'per din':w?'per hafta':'per mahina'}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function isPayday(st,d){if(st.cycle==='weekly')return d.getDay()===st.payDay;const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()===Math.min(st.payDay,last)}
-function salaryInfo(st){const now=today(),from=st.from||now;let d=new Date(from+'T00:00:00'),count=0;
+function dayWage(st,a){return a.status!=='Present'?0:(a.wage??st.salary*(a.half?.5:1))}
+function earned(st,f){return sum(db.attendance.filter(a=>a.staffId===st.id&&f(a.date)).map(a=>({v:dayWage(st,a)})),'v')}
+// Roz wala staff: har din ki salary apne aap judti hai (Half / Chhutti mark karne par badlegi)
+const AUTO_DAY_START='2026-12-25';
+function fillDays(){const now=today();db.staff.filter(x=>x.cycle==='daily'&&+x.salary>0).forEach(st=>{
+ const have=new Set(db.attendance.filter(a=>a.staffId===st.id).map(a=>a.date)),from=st.from||now;
+ const d=new Date((from>AUTO_DAY_START?from:AUTO_DAY_START)+'T00:00:00');
+ for(;ymd(d)<=now;d.setDate(d.getDate()+1)){const date=ymd(d);if(!have.has(date))db.attendance.push({id:'auto-'+st.id+'-'+date,staffId:st.id,staffName:st.name,date,status:'Present',half:false,wage:+st.salary})}
+})}
+const netPaid=l=>sum(l,'amount')-sum(l,'bonus');
+function salaryInfo(st){const now=today(),from=st.from||now;
+ if(st.cycle==='daily'){const paid=netPaid(db.salaryPayments.filter(x=>x.staffId===st.id&&x.date>=from));return {due:(st.opening||0)+earned(st,d=>d>=from)-paid,next:now,days:0}}
+ let d=new Date(from+'T00:00:00'),count=0;
  while(ymd(d)<=now){if(isPayday(st,d))count++;d.setDate(d.getDate()+1)}
  d=new Date(now+'T00:00:00');do{d.setDate(d.getDate()+1)}while(!isPayday(st,d)||ymd(d)<from);
- const paid=sum(db.salaryPayments.filter(x=>x.staffId===st.id&&x.date>=from),'amount');
+ const paid=netPaid(db.salaryPayments.filter(x=>x.staffId===st.id&&x.date>=from));
  return {due:(st.opening||0)+count*st.salary-paid,next:ymd(d),days:Math.round((d-new Date(now+'T00:00:00'))/864e5)}}
-function monthSalary(st){if(st.cycle!=='weekly')return +st.salary||0;const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),1);let c=0;while(d.getMonth()===n.getMonth()){if(d.getDay()===st.payDay)c++;d.setDate(d.getDate()+1)}return c*st.salary}
-function cycleText(st){return st.cycle==='weekly'?'Har '+DAYS[st.payDay]:'Har mahine '+st.payDay+' tareekh'}
-function renderDue(){const rows=db.staff.map(st=>({st,...salaryInfo(st)})).filter(r=>r.due>0||r.days<=2).sort((a,b)=>b.due-a.due||a.days-b.days);
- const html=rows.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0"><div><b>${esc(r.st.name)}</b><div class="muted">${r.due>0?'Total pending salary: '+money(r.due):r.days+' din baad payday · expected '+money(Math.max(0,r.st.salary+r.due))}</div></div>${r.due>0?`<button class="primary" onclick="quickPay('${r.st.id}')">Pay</button>`:''}</div>`).join('')||'<div class="muted">Abhi kisi ki salary baaki nahi hai.</div>';
+function monthSalary(st){if(st.cycle==='daily')return earned(st,d=>d.slice(0,7)===today().slice(0,7));if(st.cycle!=='weekly')return +st.salary||0;const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),1);let c=0;while(d.getMonth()===n.getMonth()){if(d.getDay()===st.payDay)c++;d.setDate(d.getDate()+1)}return c*st.salary}
+function cycleText(st){return st.cycle==='daily'?'Roz ka hisab':st.cycle==='weekly'?'Har '+DAYS[st.payDay]:'Har mahine '+st.payDay+' tareekh'}
+function dhDay(){return el('dhDate').value||today()}
+function dhMark(id,v){const st=db.staff.find(x=>x.id===id),date=dhDay();if(date<st.from)st.from=date;
+ let a=db.attendance.find(x=>x.staffId===id&&x.date===date);if(!a){a={id:uid(),staffId:id,staffName:st.name,date};db.attendance.push(a)}
+ a.status=v==='off'?'Absent':'Present';a.half=v==='half';a.wage=v==='off'?0:st.salary*(a.half?.5:1);if(save())toast('Hazri save ho gayi')}
+function dhPay(id){const st=db.staff.find(x=>x.id===id),amount=Number(el('dhAmt-'+id).value);if(!(amount>0))return toast('Kitne paise diye, woh likho');
+ db.salaryPayments.push({id:uid(),staffId:id,staffName:st.name,amount,date:dhDay(),method:el('dhWay-'+id).value});if(!save()){db.salaryPayments.pop();return}toast(st.name+' ko '+money(amount)+' diye')}
+function attLine(st){const r=db.attendance.filter(a=>a.staffId===st.id&&monthOf(a.date)===monthOf(dhDay())),p=r.filter(a=>a.status==='Present');
+ return `Is mahine: aaya <b>${p.length}</b> din (half ${p.filter(a=>a.half).length}) · chhutti <b>${r.length-p.length}</b>`}
+function renderDaily(){const box=el('dhList');if(!box)return;if(!el('dhDate').value)el('dhDate').value=today();
+ const date=dhDay(),list=db.staff.filter(x=>x.cycle==='daily');let paidAll=0,dueAll=0,wageAll=0;
+ box.innerHTML=list.map(st=>{const a=db.attendance.find(x=>x.staffId===st.id&&x.date===date),v=!a?'':a.status!=='Present'?'off':a.half?'half':'full',due=salaryInfo(st).due,
+  paid=sum(db.salaryPayments.filter(x=>x.staffId===st.id&&x.date===date),'amount');paidAll+=paid;dueAll+=Math.max(0,due);if(a)wageAll+=dayWage(st,a);
+  const btn=(k,t)=>`<button class="${v===k?'primary':'secondary'}" aria-pressed="${v===k}" onclick="dhMark('${st.id}','${k}')">${t}</button>`;
+  return `<div style="padding:14px 0;border-top:1px solid var(--line)"><div class="rate"><b>${esc(st.name)}</b><span>${money(st.salary)} / din</span><button type="button" onclick="go('salary');editStaff('${st.id}')">✏️ Rate</button></div>
+  <select class="att-sel" aria-label="Hazri" style="width:100%;margin:9px 0" onchange="if(this.value)dhMark('${st.id}',this.value)">${[['','Hazri chuno'],['full','✅ Full day'],['half','🌓 Half day'],['off','❌ Chhutti']].map(([k,t])=>`<option value="${k}"${v===k?' selected':''}>${t}</option>`).join('')}</select>
+  <div class="muted" style="margin-bottom:8px">${due>0?'Dena hai: <b>'+money(due)+'</b>':due<0?'Advance diya hua: '+money(-due):a?'✓ Hisab clear':'Hazri lagao'}${paid?' · Is din diye: '+money(paid):''}</div>
+  <div class="row"><input id="dhAmt-${st.id}" type="number" min="0" aria-label="Amount" placeholder="Amount / advance" value="${due>0?due:''}"><select id="dhWay-${st.id}" aria-label="Cash ya UPI"><option>Cash</option><option>UPI</option></select></div>
+  <button class="primary" style="width:100%;margin-top:8px" onclick="dhPay('${st.id}')">Paise de diye</button><div class="muted" style="margin-top:8px">${attLine(st)}</div></div>`}).join('')||'<div class="muted">Abhi koi roz wala staff nahi hai. Neeche staff add karein aur "Roz (aaj ka aaj)" chunein.</div>';
+ el('dhSum').innerHTML=`Is din ki salary: <b>${money(wageAll)}</b><br>Is din diye: <b>${money(paidAll)}</b><br>Total baaki (roz wale): <b>${money(dueAll)}</b>`;if(window.refreshDay)refreshDay()}
+function attPick(id,date,fn){const a=db.attendance.find(x=>x.staffId===id&&x.date===date),v=!a?'':a.status!=='Present'?'off':a.half?'half':'full';
+ return `<select aria-label="Full ya Half day" onchange="${fn}">${v?'':'<option value="" selected hidden></option>'}${[['full','Full day'],['half','Half day'],['off','Chhutti']].map(([k,t])=>`<option value="${k}"${v===k?' selected':''}>${t}</option>`).join('')}</select>`}
+function renderRemind(){const box=el('payRemind');if(!box)return;
+ const all=db.staff.filter(st=>st.cycle==='daily').map(st=>({st,...salaryInfo(st)})),due=all.filter(x=>x.due>0),list=all,soon=[]; // monthly / weekly yahan nahi, Staff tab mein
+ const who=x=>`<div class="pr-who"><span class="pr-av">${esc(x.st.name.charAt(0).toUpperCase())}</span><span><b>${esc(x.st.name)}</b><small>${x.st.cycle==='daily'?money(x.st.salary)+' / din':esc(cycleText(x.st))}</small></span></div>`;
+ const row=x=>`<div class="pr-row">${who(x)}<strong>${x.due>0?money(x.due):'✓'}</strong>${x.st.cycle==='daily'?attPick(x.st.id,today(),`el('dhDate').value=today();if(this.value)dhMark('${x.st.id}',this.value)`)+`<small>${attLine(x.st)}</small>`:''}${x.st.cycle==='daily'?`<label class="pr-amt">Kitne de rahe ho? (₹)<input id="ex-${x.st.id}" type="number" inputmode="numeric" min="0" value="${x.due>0?x.due:''}" placeholder="Extra / bakshish"></label>`:''}${x.due>0||x.st.cycle==='daily'?`<div class="pr-btns"><button type="button" onclick="remindPay(this,'${x.st.id}','Cash')">💵 Cash diya</button><button type="button" onclick="remindPay(this,'${x.st.id}','UPI')">📱 UPI diya</button></div>`:''}</div>`;
+ box.innerHTML=all.length?`<div class="pr ${due.length?'bad':'ok'}"><h3>${due.length?'<span class="pr-bell">🔔</span> Paise dene baaki: '+money(sum(due,'due')):'✅ Abhi kisi ka paisa baaki nahi'}</h3>${list.map(row).join('')}</div>`:'';
+ if(soon.length)box.innerHTML+=`<div class="pr soon"><h3>⏰ Jaldi dena hai</h3>${soon.map(x=>`<div class="pr-row">${who(x)}<strong>${x.days} din mein</strong></div>`).join('')}</div>`;
+ step2Att();
+}
+// Salary tab Step 2: roz wale staff ke liye Full / Half option
+function step2Att(){let box=el('s2Att');if(!box){box=document.createElement('div');box.id='s2Att';box.className='field';(salaryStaff.closest('.field')||salaryStaff).after(box)}
+ const st=db.staff.find(x=>x.id===salaryStaff.value);
+ box.innerHTML=st&&st.cycle==='daily'?'<label>Aaj kitna kaam kiya?</label>'+attPick(st.id,salaryDate.value||today(),'step2Mark(this.value)'):'';box.style.display=box.innerHTML?'':'none'}
+function step2Fill(){const st=db.staff.find(x=>x.id===salaryStaff.value);if(st){const d=salaryInfo(st).due;salaryAmount.value=d>0?d:''}step2Att()}
+function step2Mark(v){const id=salaryStaff.value,date=salaryDate.value||today();if(!v)return;el('dhDate').value=date;dhMark(id,v);el('dhDate').value=today();salaryStaff.value=id;salaryDate.value=date;step2Fill()}
+document.addEventListener('change',e=>{if(e.target.id==='salaryStaff')step2Fill();if(e.target.id==='salaryDate')step2Att()});
+function remindPay(btn,id,method){
+ const st=db.staff.find(x=>x.id===id);if(!st)return;const due=Math.max(0,salaryInfo(st).due),box=el('ex-'+id),amount=box?Number(box.value):due;
+ if(!(amount>0))return toast('Kitne paise diye, woh likho');const bonus=Math.max(0,amount-due),key=method+amount;
+ if(btn.dataset.ok!==key){const label=btn.dataset.label||(btn.dataset.label=btn.textContent);btn.dataset.ok=key;btn.textContent=bonus?money(bonus)+' extra · Dobara dabao':'Pakka? Dobara dabao';setTimeout(()=>{btn.textContent=label;delete btn.dataset.ok},4000);return}
+ db.salaryPayments.push({id:uid(),staffId:id,staffName:st.name,amount,bonus,date:today(),method});if(!save()){db.salaryPayments.pop();return}toast(st.name+' ko '+money(amount)+' diye'+(bonus?' ('+money(bonus)+' extra)':''));
+}
+function renderDue(){fillDays();renderDaily();renderRemind();const rows=db.staff.map(st=>({st,...salaryInfo(st)})).filter(r=>r.due>0||(r.st.cycle!=='daily'&&r.days<=2)).sort((a,b)=>b.due-a.due||a.days-b.days);
+ const row=r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0"><div><b>${esc(r.st.name)}</b><div class="muted">${r.due>0?'Total pending salary: '+money(r.due):r.days+' din baad payday · expected '+money(Math.max(0,r.st.salary+r.due))}</div></div>${r.due>0?`<button class="primary" onclick="quickPay('${r.st.id}')">Pay</button>`:''}</div>`;
+ const grp=(t,l)=>l.length?'<h4 style="margin:10px 0 0">'+t+'</h4>'+l.map(row).join(''):'';
+ const html=grp('📅 Roz wale',rows.filter(r=>r.st.cycle==='daily'))+grp('🗓️ Monthly / Weekly',rows.filter(r=>r.st.cycle!=='daily'))||'<div class="muted">Abhi kisi ki salary baaki nahi hai.</div>';
  ['dueList','ovDue'].forEach(id=>{if(el(id))el(id).innerHTML=html})}
-function quickPay(id){go('salary');salaryStaff.value=id;salaryAmount.value=salaryInfo(db.staff.find(x=>x.id===id)).due;salaryDate.value=today();salaryAmount.scrollIntoView({block:'center'})}
+function quickPay(id){go('salary');salaryStaff.value=id;salaryAmount.value=salaryInfo(db.staff.find(x=>x.id===id)).due;salaryDate.value=today();step2Att();salaryAmount.scrollIntoView({block:'center'})}
 function editStaff(id){const st=db.staff.find(x=>x.id===id);editStaffId=id;staffName.value=st.name;staffSalary.value=st.salary;el('staffCycle').value=st.cycle;el(st.cycle==='weekly'?'staffWeekDay':'staffMonthDay').value=st.payDay;el('staffFrom').value=st.from;el('staffOpening').value=st.opening||'';cycleUI();el('staffSaveBtn').textContent='Save changes';staffName.scrollIntoView({block:'center'})}
 function addStaff(){const name=staffName.value.trim(),salary=Number(staffSalary.value),cycle=el('staffCycle').value,payDay=Number(el(cycle==='weekly'?'staffWeekDay':'staffMonthDay').value);
  if(!name||!(salary>0))return toast('Enter staff name and a salary greater than zero');
  if(cycle==='monthly'&&!(Number.isInteger(payDay)&&payDay>=1&&payDay<=31))return toast('Tareekh 1 se 31 ke beech daalo');
  const data={name,salary,cycle,payDay,from:el('staffFrom').value||today(),opening:Number(el('staffOpening').value)||0};
- const old=db.staff.find(x=>x.id===editStaffId);if(old)Object.assign(old,data);else db.staff.push({id:uid(),...data});
+ const old=db.staff.find(x=>x.id===editStaffId);
+ if(old&&old.cycle!=='daily'&&cycle==='daily'){data.from=today();data.opening=salaryInfo(old).due+netPaid(db.salaryPayments.filter(x=>x.staffId===old.id&&x.date>=data.from))}if(old)Object.assign(old,data);else db.staff.push({id:uid(),...data});
  if(!save())return;toast(old?'Staff updated':'Staff member added');
  editStaffId=null;['staffName','staffSalary','staffFrom','staffOpening'].forEach(i=>el(i).value='');el('staffSaveBtn').textContent='Add staff'}
 function paySalary(){let staff=db.staff.find(x=>x.id===salaryStaff.value),amount=Number(salaryAmount.value),date=salaryDate.value||today();if(!staff)return toast('Add/select staff member');if(!salaryAmount.value||amount<=0)return toast('Enter salary amount');if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast('Select a valid payment date');db.salaryPayments.push({id:uid(),staffId:staff.id,staffName:staff.name,amount,date,method:salaryMethod.value});salaryAmount.value='';salaryDate.value=today();if(!save())return;toast('Salary payment saved')}
@@ -1984,13 +2064,15 @@ function sal(){
  const m=monthOf(today()),S=db.staff||[],P=db.salaryPayments||[],A=db.attendance||[];
  const rows=S.map(s=>{const paid=sum(P.filter(x=>x.staffId===s.id&&monthOf(x.date)===m),'amount'),sl=monthSalary(s),at=A.filter(x=>x.staffId===s.id&&monthOf(x.date)===m);
   return {s,paid,sl,due:Math.max(0,salaryInfo(s).due),p:at.filter(x=>x.status==='Present').length,a:at.filter(x=>x.status==='Absent').length}});
+ const daily=rows.filter(r=>r.s.cycle==='daily');rows.splice(0,rows.length,...rows.filter(r=>r.s.cycle!=='daily'));
  const T=sum(rows,'sl'),Pd=sum(rows,'paid'),pc=T?Math.min(100,Pd/T*100):0;
  const head='<div class="bz-sum"><div class="t"><div><small>Is mahine ki expected salary</small>'+N(T)+'</div><div><small>Is mahine paid</small>'+N(Pd,'#7fe0a4')+'</div><div><small>Ab tak pending</small>'+N(sum(rows,'due'),'#F4D9A0')+'</div></div><div class="bz-pb"><i style="width:'+pc.toFixed(1)+'%"></i></div><div style="font-size:12px;color:#e9e1d0;margin-top:8px">Is mahine ki expected salary me se '+Math.round(pc)+'% pay ho chuki hai</div></div>';
  const cards=rows.length?rows.map((r,i)=>{const p=r.sl?Math.min(1,r.paid/r.sl):0,full=r.sl>0&&r.paid>=r.sl,col=full?'#2F9E5B':r.paid>0?'#C8962B':'#D9534F';
   const chip=full?['Is mahine poori','#E3F5EA','#1d7a45']:r.paid>0?['Kuch payment hui','#FBF0D5','#8a6410']:['Payment baaki','#FBE4E1','#a63a2e'],tot=r.p+r.a;
   const ini=esc(r.s.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?');
   return '<div class="bz-st" style="--i:'+i+'"><div class="bz-av" style="--c:'+col+';--off:'+(226.2*(1-p)).toFixed(1)+'"><svg viewBox="0 0 92 92"><circle class="tr" cx="46" cy="46" r="36"/><circle class="ar" cx="46" cy="46" r="36"/></svg><span>'+ini+'</span></div><div class="bz-in"><strong>'+esc(r.s.name)+'</strong><div class="m">Di gayi '+inr(r.paid)+' / '+inr(r.sl)+'</div><span class="bz-chip" style="background:'+chip[1]+';color:'+chip[2]+'">'+chip[0]+(r.due>0?' · '+inr(r.due):'')+'</span><div class="bz-at" title="Present '+r.p+' · Absent '+r.a+'">'+(tot?'<i style="width:'+(r.p/tot*100).toFixed(1)+'%;background:#2F9E5B"></i><i style="width:'+(r.a/tot*100).toFixed(1)+'%;background:#D9534F"></i>':'')+'</div><div class="m" style="margin:4px 0 0;font-size:11px">Present '+r.p+' · Absent '+r.a+'</div></div></div>'}).join(''):'<div class="card bz-empty">Pehle neeche se staff add karo, phir yahan unke animated cards dikhenge.</div>';
- return head+'<div class="bz-grid" style="margin-top:12px">'+cards+'</div>';
+ const dly=daily.map(r=>'<div class="card" style="margin-top:8px"><div class="rate"><b>'+esc(r.s.name)+'</b><span>'+inr(r.s.salary)+' / din</span></div><div class="muted">Aaya '+r.p+' din · Chhutti '+r.a+' · Diye '+inr(r.paid)+' · Baaki '+inr(r.due)+'</div></div>').join('');
+ return (rows.length||!daily.length?'<h3>🗓️ Monthly / Weekly staff</h3>'+head+'<div class="bz-grid" style="margin-top:12px">'+cards+'</div>':'')+(daily.length?'<h3>📅 Roz wale staff</h3>'+dly+'<button type="button" class="primary" style="width:100%;margin-top:10px" onclick="go(\'dgraph\')">Full / Half day lagao</button>':'');
 }
 
 /* ---------- Stock & Inventory ---------- */
@@ -3055,6 +3137,16 @@ function draw(){
  $('oRows').innerHTML=r.map(x=>`<tr><td>${esc(x.item)} × ${esc(x.qty)}<br><small class="muted">${esc(x.time)} ${esc(x.method)}</small></td><td>${money(x.amount)}</td><td style="white-space:nowrap"><button class="rcpt-btn" onclick="showReceipt('${x.id}')">Bill</button> <button class="danger" aria-label="Delete order" onclick="removeEntry('sales','${x.id}')">×</button></td></tr>`).join('')||'<tr><td class="empty">Aaj koi order nahi.</td></tr>';
  $('oList').innerHTML=[...new Set(db.sales.filter(x=>x.order).map(x=>x.item))].map(n=>`<option value="${esc(n)}">`).join('');
 }
+// Raat 12 baje naya din: screen refresh hoti hai, data delete nahi hota
+let dayNow=today();
+function newDayCheck(){
+ const t=today();if(t===dayNow)return;
+ ['oDate','dhDate','saleDate','expenseDate','stockDate','usageDate','salaryDate','attendanceDate'].forEach(id=>{const e=$(id);if(e&&e.value===dayNow)e.value=t});
+ if(monthOf(dayNow)!==monthOf(t))[recordMonth,graphMonth].forEach(e=>{if(e.value===monthOf(dayNow))e.value=monthOf(t)});
+ dayNow=t;oTime.value=nowTime();render();draw();drawDaily();drawBill();
+}
+setInterval(newDayCheck,15000);
+document.addEventListener('visibilitychange',newDayCheck);
 let cat='';
 const own=()=>(db.menu||[]).filter(x=>x.cat&&x.name);
 const menuNow=()=>{const o={};own().forEach(x=>(o[x.cat]||(o[x.cat]=[])).push(x.name));return o};
@@ -3110,12 +3202,28 @@ oDate.value=today();oTime.value=nowTime();
 oSave.addEventListener('click',addOrder);
 
 document.querySelector('[data-page="order"]').addEventListener('click',()=>{oDate.value=today();oTime.value=nowTime()});
+function drawDayAccount(){
+ const now=today(),on=a=>(a||[]).filter(x=>x.date===now),sale=sum(on(db.sales),'amount');
+ const segs=[['Kharcha',sum(on(db.expenses),'amount'),'#A94735'],['Stock khareed',sum(on(db.purchases),'cost'),'#cf5366'],['Salary',sum(on(db.salaryPayments),'amount'),'#C8962B']];
+ const out=segs.reduce((t,x)=>t+x[1],0),left=sale-out,loss=left<0,pct=sale>0&&!loss?Math.round(left/sale*100):0,base=Math.max(sale,out)||1;
+ segs.push(['Bacha (munafa)',Math.max(0,left),'#2e9e5b']);
+ const html=`<div class="gs"><div class="gs-coin">₹</div><div class="gs-top"><div class="gs-ring" style="--off:${226.2*(1-pct/100)}"><svg viewBox="0 0 92 92"><circle class="tr" cx="46" cy="46" r="36"/><circle class="ar" cx="46" cy="46" r="36"/></svg><div><b>${loss?'!':pct+'%'}</b><small>${loss?'nuksaan':'bacha'}</small></div></div>
+ <div class="gs-txt"><div class="gs-h">Aaj ka seedha hisaab</div><div class="gs-m">${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</div><div class="gs-big">${loss?'Nuksaan':'Bacha'}<b>${money(Math.abs(left))}</b></div></div></div>
+ <div style="display:flex;justify-content:space-between;font-size:12px;margin:14px 0 6px;color:#d8b56a"><span>₹0</span><span>Aaj ki kamai ${money(sale)}</span></div>
+ <div class="gs-bar">${segs.map((x,i)=>`<span class="gs-seg" style="--i:${i};width:${x[1]/base*100}%;background:${x[2]}"></span>`).join('')}</div>
+ <div class="gs-leg">${segs.map(x=>`<div style="border-left:10px solid ${x[2]};padding-left:9px"><b>${money(x[1])}</b><br><small>${x[0]}${sale&&x[1]?' • '+Math.round(x[1]/sale*100)+'%':''}</small></div>`).join('')}</div>
+ <div class="gs-note">${loss?'Aaj kharcha kamai se <b>'+money(-left)+'</b> zyada hai.':sale?'Matlab: har <b>₹100</b> ki kamai mein se <b>₹'+pct+'</b> bach rahe hain.':'Aaj ki kamai abhi nahi aayi hai.'}</div></div>`;
+ if(gDay.dataset.h!==html){gDay.dataset.h=html;gDay.innerHTML=html}
+}
+window.refreshDay=()=>drawDaily();
+document.querySelector('[data-page="dgraph"]').addEventListener('click',()=>{dhDate.value=today();renderDaily()});
 function drawDaily(){
+ drawDayAccount();
  const rows=db.sales.filter(x=>x.date===today()),h=Array(24).fill(0);let old=0,total=0;
  rows.forEach(x=>{const a=+x.amount||0;total+=a;if(x.time)h[+x.time.slice(0,2)]+=a;else old+=a});
  const orders=rows.filter(x=>x.order),oAmt=orders.reduce((a,x)=>a+(+x.amount||0),0),qty=orders.reduce((a,x)=>a+(+x.qty||0),0);
  const kp=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
- gSum.innerHTML=kp('Aaj ke orders',orderCount(orders))+kp('Items bike',qty)+kp('Orders ki kamai',money(oAmt))+kp('Daily Work sale',money(total-oAmt))+kp('Aaj ki total',money(total))+kp('Average order',money(orders.length?Math.round(oAmt/orderCount(orders)):0));
+ gSum.innerHTML=kp('🧾 Aaj ke orders',orderCount(orders))+kp('🍛 Items bike',qty)+kp('💰 Orders ki kamai',money(oAmt))+kp('📝 Daily Work sale',money(total-oAmt))+kp('🏆 Aaj ki total',money(total))+kp('📈 Average order',money(orders.length?Math.round(oAmt/orderCount(orders)):0));
  gNote.textContent=old?`${money(old)} ki sale bina time ke hai, isliye graph mein nahi hai.`:'';
  const used=h.map((v,i)=>v?i:-1).filter(i=>i>=0),t=i=>(i%12||12)+(i<12?'AM':'PM');
  if(!used.length){gBars.innerHTML='<div class="empty">Aaj ki sale abhi nahi hai. Order ya sale add karo.</div>';gTap.textContent='';gList.innerHTML='';return}
@@ -3139,6 +3247,47 @@ gBars.addEventListener('click',e=>{if(e.target.dataset.m)gTap.textContent=e.targ
 setInterval(drawDaily,30000);document.querySelector('[data-page="dgraph"]').addEventListener('click',drawDaily);drawDaily();
 new MutationObserver(()=>{drawDaily();draw();drawMenu();drawBill()}).observe($('salesTable'),{childList:true});
 drawMenu();draw();drawBill();
+})();
+</script>
+<style id="easy-css">
+#nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#nav button{padding:8px 2px;font-size:11.5px;white-space:normal;min-width:0;min-height:54px}#nav button i{display:block;font-style:normal;font-size:19px}
+.page input,.page select{min-height:48px;font-size:16px}.page button.primary{min-height:52px;font-size:16px}
+.hint{border-left:6px solid #C8962B;background:var(--paper);border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}.chips button{border:2px solid #4a121d;background:var(--paper);color:inherit;border-radius:14px;padding:13px 4px;font-weight:800}.chips button[aria-pressed="true"]{background:#4a121d;color:#F4D9A0}
+.big3 div{border-radius:16px;padding:12px 16px;color:#fff;display:flex;justify-content:space-between;align-items:center;margin:8px 0}.big3 b{font-size:28px}
+</style>
+<script>
+(()=>{const $=id=>document.getElementById(id),mk=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const info={order:['🍽️','Order','Item dabao → Cash / UPI chuno → Save order'],dgraph:['📊','Daily Graph','Aaj ki kamai, kharcha aur staff ke paise yahan dekho'],sale:['📝','Daily Work','Aaj ki sale, saman, kharcha aur hazri yahan likho'],salary:['👨‍🍳','Staff','Staff jodo, salary do, baaki paise dekho'],cash:['💵','Cash','Cash aur UPI mein kitna paisa hai'],graphs:['📈','Graphs','Mahine ka hisaab graph mein'],records:['📅','Records','Har mahine ka record'],settings:['⚙️','Settings','Backup aur account yahan hai']};
+for(const p in info){const [icon,name,help]=info[p],b=document.querySelector('#nav [data-page="'+p+'"]'),pg=$(p);if(b)b.innerHTML='<i>'+icon+'</i>'+name;if(pg)pg.prepend(mk('<div class="hint">'+help+'</div>'))}
+// Jaldi pahunchne wale button
+const jump=(page,list)=>{const bar=mk('<div class="chips"></div>');list.forEach(([t,id])=>{const el=$(id);if(!el)return;const b=mk('<button type="button">'+t+'</button>');b.onclick=()=>(el.closest('.card')||el).scrollIntoView({behavior:'smooth',block:'start'});bar.append(b)});$(page).firstChild.after(bar)};
+jump('sale',[['💰 Sale','saleAmount'],['📦 Saman','stockCost'],['🧾 Kharcha','expenseName']]);
+jump('salary',[['➕ Naya staff','staffSalary'],['💸 Paise do','salaryStaff'],['⏰ Baaki','dueList']]);
+// Payment ke bade button (dropdown bhi waisa hi hai)
+const sel=$('oPay'),ch=mk('<div class="field full"><div class="chips"><button type="button" data-m="Cash">💵 Cash</button><button type="button" data-m="UPI">📱 UPI</button><button type="button" data-m="Pending">⏳ Pending</button></div></div>');
+const paint=()=>ch.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===sel.value));
+ch.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sel.value=b.dataset.m;paint()});sel.addEventListener('change',paint);sel.closest('.field').before(ch);paint();
+// Daily Graph ke upar 3 bade number
+const box=mk('<div class="big3"></div>');$('dgraph').querySelector('.vh').after(box);
+const nums=()=>{const t=today(),on=(a,k)=>sum((a||[]).filter(x=>x.date===t),k),got=on(db.sales,'amount'),out=on(db.expenses,'amount')+on(db.purchases,'cost')+on(db.salaryPayments,'amount');
+ box.innerHTML=[['Aaj ki kamai',got,'#2e7d4f'],['Kharcha',out,'#a94735'],[got<out?'Nuksaan':'Bacha',Math.abs(got-out),'#4a121d']].map(x=>'<div style="background:'+x[2]+'">'+x[0]+'<b>'+money(x[1])+'</b></div>').join('')};
+new MutationObserver(nums).observe($('gSum'),{childList:true});nums();
+})();
+</script>
+<style id="all-tabs-jump">.chips button{min-width:0;overflow-wrap:anywhere;font-size:14px}@media(max-width:360px){#nav button{font-size:10px!important}.chips{gap:5px}.chips button{font-size:12px;padding:11px 2px}}</style>
+<script>
+(()=>{const bar=(pg,list)=>{const page=document.getElementById(pg);if(!page||!list.length||[...page.children].some(c=>c.classList.contains('chips')))return;
+ const d=document.createElement('div');d.className='chips';
+ list.forEach(([t,find])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{const el=find();if(el)(el.closest('.card')||el).scrollIntoView({behavior:'smooth',block:'start'})};d.append(b)});
+ page.firstElementChild.after(d)};
+const id=i=>()=>document.getElementById(i);
+bar('order',[['🍛 Menu',id('oMenu')],['🧾 Bill',id('oBill')],['📋 Aaj ke order',id('oRows')]]);
+bar('dgraph',[['📊 Hisaab',id('gDay')],['📈 Graph',id('gBars')],['👨‍🍳 Staff paise',id('payRemind')]]);
+['cash','graphs','records','settings'].forEach(pg=>{const page=document.getElementById(pg);if(!page)return;
+ const hs=[...page.querySelectorAll('h2,h3')].filter(h=>h.offsetParent!==h&&!h.closest('[hidden]')&&h.textContent.trim()).slice(1,4);
+ const short={cash:['👛 Wallet','📅 Is mahine'],graphs:['📈 Kamai','📉 Sale trend','📊 Roz ki sale'],records:['💰 Paisa','🗓️ Hafta','📅 Mahina'],settings:['🔒 Data','💵 Opening','💾 Backup']}[pg];
+ bar(pg,hs.filter(h=>!h.textContent.includes('₹')).map((h,i)=>[short[i]||h.textContent.trim(),()=>h]))});
 })();
 </script>
 </body></html>
