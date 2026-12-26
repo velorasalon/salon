@@ -842,15 +842,17 @@ sp.addEventListener('click',()=>{sp.classList.add('go-out');sp.style.animationDu
   <div class="full" id="oSize"></div>
   <div class="full note" id="oNames" aria-live="polite" style="margin:0;font-weight:700;overflow-wrap:anywhere"></div>
   <div class="bill full" id="oBill" aria-live="polite" style="margin:0"></div>
-  <div class="field full"><label for="oItem">Menu mein nahi hai? Item ka naam likho</label><input id="oItem" list="oList" placeholder="e.g. Chicken Biryani"><datalist id="oList"></datalist></div>
+  <div class="field full"><label for="oItem">Naya item (menu mein nahi)</label><input id="oItem" list="oList" placeholder="e.g. Chicken Biryani"><datalist id="oList"></datalist></div>
   <div class="field" style="display:none"><label for="oQty">Quantity</label><div class="qs"><button type="button" data-q="-1" aria-label="Quantity kam karo">−</button><input id="oQty" type="number" min="1" step="1" value="1"><button type="button" data-q="1" aria-label="Quantity badhao">+</button></div></div>
   <div class="field" style="display:none"><label for="oPrice">Price per item (₹)</label><input id="oPrice" type="number" min="0" step="any"></div>
   <div class="field full"><label for="oSum">Total price</label><input id="oSum" readonly style="font-size:22px;font-weight:800"></div>
   <div class="field"><label for="oDate">Date</label><input id="oDate" type="date"></div>
   <div class="field"><label for="oTime">Time</label><input id="oTime" type="time"></div>
   <div class="field full"><label for="oPay">Payment</label><select id="oPay"><option value="Cash">Cash received</option><option value="UPI">UPI received</option><option value="Pending">Pending</option></select></div>
+  <div class="field full" id="oUd" hidden><label for="oCust">Udhaar wale ka naam</label><input id="oCust" autocomplete="off"><label for="oPhone">Mobile number (optional)</label><input id="oPhone" type="tel" inputmode="tel" autocomplete="off"></div>
   <div class="field full"><button class="primary" style="width:100%" id="oSave" type="button">Save order</button></div>
  </div><div class="note">Order yahan save hota hai, Daily Work mein nahi dikhta.</div></div>
+<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Udhaar baaki</h3><div id="udList"></div></div>
 <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Aaj ke orders</h3>
 <div id="oPayBox" aria-live="polite" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"></div>
 <div style="overflow:auto"><table><tbody id="oRows"></tbody></table></div>
@@ -1314,6 +1316,7 @@ function addPurchase(){let cost=Number(stockCost.value),date=stockDate.value||to
 function addExpense(){let name=expenseName.value.trim(),amount=Number(expenseAmount.value),date=parseDateInput(expenseDate.value);if(!name||amount<=0)return toast('Enter expense category and amount');if(!date)return toast('Enter date as DD/MM/YYYY');db.expenses.push({id:uid(),date,name,amount,method:expenseMethod.value});if(!save()){db.expenses.pop();return;}expenseName.value='';expenseAmount.value='';expenseDate.value=today();toast('Expense saved')}
 function addMenuItem(){let name=newMenuName.value.trim(),price=Number(newMenuPrice.value)||0;if(!name)return toast('Enter menu item name');db.menu.push({id:uid(),name,price,stockId:menuStockLink.value||''});newMenuName.value='';newMenuPrice.value='';save();toast('Menu item added')}
 function removeEntry(type,id){askConfirm('Ye record delete karna hai? Ye wapas nahi aayega.',()=>{db[type]=db[type].filter(x=>x.id!==id);save();toast('Record deleted')})}
+window.removeOrder=function(k){askConfirm('Poora order delete karna hai? Ye wapas nahi aayega.',()=>{db.sales=db.sales.filter(x=>(x.orderId||x.id)!==k);save();toast('Order deleted')})};
 function deleteMonth(month){
  // Correct YYYY-MM validation (the old regex had doubled backslashes and never matched).
  if(!/^\d{4}-\d{2}$/.test(month))return toast('Invalid month selected');
@@ -2700,6 +2703,7 @@ function wrap(){let w=document.getElementById('rcptWrap');if(w)return w;
  w=document.createElement('div');w.id='rcptWrap';w.addEventListener('click',e=>{if(e.target===w)closeReceipt()});document.body.appendChild(w);return w}
 window.showReceipt=function(id){
  const x=(db.sales||[]).find(s=>s.id===id);if(!x)return;
+ const items=x.orderId?db.sales.filter(s=>s.orderId===x.orderId):[x],total=items.reduce((a,s)=>a+Number(s.amount||0),0);
  const no='RM-'+String(x.id).slice(-5).toUpperCase(),m=String(x.method||'').toUpperCase();
  const pend=/pend/i.test(m),sc=pend?'#D9822B':'#2F9E5B';
  let dots='',sp='';
@@ -2709,8 +2713,8 @@ window.showReceipt=function(id){
  w.innerHTML='<div class="rc" role="dialog" aria-label="Receipt">'+WM+'<div class="rc-top">'+sp+'</div><div class="rc-burst">'+dots+'</div>'+LOGO
  +'<h2>Velora</h2><div class="sub">RESTAURANT • DAILY SALES</div><div class="dv cut"></div>'
  +'<div class="row" style="--i:0"><span>Receipt no.</span><b>'+E(no)+'</b></div><div class="row" style="--i:1"><span>Date</span><b>'+E(x.date)+'</b></div>'
- +'<div class="row" style="--i:2"><span>Entry</span><b>'+E(x.item)+(x.qty>1?' × '+E(x.qty):'')+'</b></div><div class="row" style="--i:3"><span>Payment</span><b>'+E(m)+'</b></div>'
- +'<div class="dv" style="animation-delay:1.1s"></div><div class="tot"><span>TOTAL</span><b id="rcAmt">'+E(money(RM?x.amount:0))+'</b></div><div class="dv" style="animation-delay:1.3s"></div>'
+ +''+items.map(s=>'<div class="row" style="--i:2"><span>'+E(s.item)+'<br><small>'+E(s.qty)+' × '+E(money(s.amount/(s.qty||1)))+'</small></span><b>'+E(money(s.amount))+'</b></div>').join('')+'<div class="row" style="--i:3"><span>Payment</span><b>'+E(m)+'</b></div>'
+ +'<div class="dv" style="animation-delay:1.1s"></div><div class="tot"><span>TOTAL</span><b id="rcAmt">'+E(money(RM?total:0))+'</b></div><div class="dv" style="animation-delay:1.3s"></div>'
  +'<div class="stampw"><div class="stamp" style="--sc:'+sc+'">'+(pend?'':'<svg viewBox="0 0 24 24" fill="none" stroke="'+sc+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12.5l5 5L20 6.5"/></svg>')+(pend?'PENDING':'PAID')+'</div></div>'
  +'<div class="thx">Thank you, visit again!</div><div class="by">VELORA</div>'
  +'<div class="rc-act"><button id="rcClose">Close</button></div></div>';
@@ -2718,7 +2722,7 @@ window.showReceipt=function(id){
  document.getElementById('rcClose').onclick=closeReceipt;
  /* total counts up */
  cancelAnimationFrame(raf);
- const el=document.getElementById('rcAmt'),to=Number(x.amount)||0;
+ const el=document.getElementById('rcAmt'),to=total;
  if(!RM){const t0=performance.now()+1200,dur=800;
   (function step(now){const k=Math.max(0,Math.min(1,(now-t0)/dur)),e=1-Math.pow(1-k,3);
    el.textContent=money(Math.round(to*e*100)/100);if(k<1)raf=requestAnimationFrame(step)})(performance.now())}
@@ -3130,11 +3134,21 @@ html body .page #staffTable td:nth-child(5) button{width:100%;margin:0;min-heigh
 const cart=[];
 function nowTime(){return new Date().toTimeString().slice(0,5)}
 const orderCount=l=>new Set(l.map(x=>x.orderId||x.id)).size;
+function drawUd(){
+ const g={};db.sales.filter(x=>x.order&&x.method==='Pending').forEach(x=>(g[x.orderId||x.id]=g[x.orderId||x.id]||[]).push(x));
+ $('udList').innerHTML=Object.entries(g).map(([k,l])=>{const x=l[0],p=String(x.phone||'').replace(/[^0-9+]/g,'');return `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(x.cust||'Naam nahi')} · ${money(sum(l,'amount'))}</b><br><small class="muted">${esc(x.date)} ${p?`· <a href="tel:${p}">${p}</a>`:''}</small><br><button type="button" class="rcpt-btn" data-ud="${k}" data-m="Cash">Cash mila</button> <button type="button" class="rcpt-btn" data-ud="${k}" data-m="UPI">UPI mila</button></div>`}).join('')||'<p class="muted">Koi udhaar baaki nahi.</p>';
+ $('oUd').hidden=$('oPay').value!=='Pending';
+}
+$('udList').addEventListener('click',e=>{const b=e.target.closest('[data-ud]');if(!b)return;askConfirm(b.dataset.m+' mein paisa mil gaya?',()=>{db.sales.forEach(x=>{if((x.orderId||x.id)===b.dataset.ud)x.method=b.dataset.m});save();render();draw();drawDaily()})});
+$('order').addEventListener('click',()=>setTimeout(()=>{$('oUd').hidden=$('oPay').value!=='Pending'}));
+$('oPay').addEventListener('change',()=>{$('oUd').hidden=$('oPay').value!=='Pending'});
 function draw(){
+ drawUd();
  const r=db.sales.filter(x=>x.order&&x.date===today()).reverse(),t=m=>money(sum(r.filter(x=>!m||x.method===m),'amount'));
  $('oPayBox').innerHTML=['Cash','UPI','Pending'].map(m=>`<div class="note" style="margin:0"><small>${m}</small><br><b style="font-size:16px">${t(m)}</b></div>`).join('');
  $('oTot').innerHTML=`<span>Aaj ka total<br><small>${new Set(r.map(x=>x.orderId||x.id)).size} order, ${sum(r,'qty')} item</small></span><b style="font-size:22px">${t()}</b>`;
- $('oRows').innerHTML=r.map(x=>`<tr><td>${esc(x.item)} × ${esc(x.qty)}<br><small class="muted">${esc(x.time)} ${esc(x.method)}</small></td><td>${money(x.amount)}</td><td style="white-space:nowrap"><button class="rcpt-btn" onclick="showReceipt('${x.id}')">Bill</button> <button class="danger" aria-label="Delete order" onclick="removeEntry('sales','${x.id}')">×</button></td></tr>`).join('')||'<tr><td class="empty">Aaj koi order nahi.</td></tr>';
+ const g={};r.forEach(x=>(g[x.orderId||x.id]=g[x.orderId||x.id]||[]).push(x));
+ $('oRows').innerHTML=Object.values(g).map(l=>{const x=l[0];return `<tr><td>${l.map(i=>`${esc(i.item)} × ${esc(i.qty)} = ${money(i.amount)}`).join('<br>')}<br><small class="muted">${esc(x.time)} ${esc(x.method)}</small></td><td><b>${money(sum(l,'amount'))}</b></td><td style="white-space:nowrap"><button class="rcpt-btn" onclick="showReceipt('${x.id}')">Bill</button> <button class="danger" aria-label="Delete order" onclick="removeOrder('${x.orderId||x.id}')">×</button></td></tr>`}).join('')||'<tr><td class="empty">Aaj koi order nahi.</td></tr>';
  $('oList').innerHTML=[...new Set(db.sales.filter(x=>x.order).map(x=>x.item))].map(n=>`<option value="${esc(n)}">`).join('');
 }
 // Raat 12 baje naya din: screen refresh hoti hai, data delete nahi hota
@@ -3193,10 +3207,12 @@ function addOrder(){
  if(!all.length)return toast('Item chuno ya likho');
  if(all.some(x=>!(x.qty>0)||!(x.price>0)))return toast('Har item ka price aur quantity bharo');
  if(!oDate.value||!oTime.value)return toast('Date aur time chuno');
+ const due=oPay.value==='Pending',cust=due?oCust.value.trim():'',phone=due?oPhone.value.trim():'';
+ if(due&&!cust)return toast('Udhaar wale ka naam likho');
  const orderId=uid(),n=db.sales.length;
- all.forEach(x=>db.sales.push({id:uid(),orderId,date:oDate.value,time:oTime.value,item:x.item,qty:x.qty,amount:x.qty*x.price,method:oPay.value,order:true}));
+ all.forEach(x=>db.sales.push({id:uid(),orderId,date:oDate.value,time:oTime.value,item:x.item,qty:x.qty,amount:x.qty*x.price,method:oPay.value,order:true,cust,phone}));
  if(!save()){db.sales.splice(n);return;}
- render();draw();drawDaily();cart.length=0;oItem.value='';oPrice.value='';oQty.value=1;oDate.value=today();oTime.value=nowTime();drawBill();toast('Order saved');
+ render();draw();drawDaily();cart.length=0;oCust.value=oPhone.value='';oItem.value='';oPrice.value='';oQty.value=1;oDate.value=today();oTime.value=nowTime();drawBill();toast('Order saved');
 }
 oDate.value=today();oTime.value=nowTime();
 oSave.addEventListener('click',addOrder);
@@ -3290,6 +3306,21 @@ bar('dgraph',[['📊 Hisaab',id('gDay')],['📈 Graph',id('gBars')],['👨‍�
  bar(pg,hs.filter(h=>!h.textContent.includes('₹')).map((h,i)=>[short[i]||h.textContent.trim(),()=>h]))});
 })();
 </script>
+<style>/* compact order form */
+#order .card>.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+#order .card>.formgrid>*{grid-column:1/-1;margin:0!important}
+#order .card>.formgrid>.field:has(>#oItem),#order .card>.formgrid>.field:has(>#oSum),#order .card>.formgrid>.field:has(>#oDate),#order .card>.formgrid>.field:has(>#oTime),#order .card>.formgrid>.field:has(>#oPay),#order .card>.formgrid>.field:has(>#oSave){grid-column:auto!important}
+#order .card>.formgrid label{font-size:11px!important;margin:0 0 2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#order #oItem,#order #oSum,#order #oDate,#order #oTime,#order #oPay{height:38px!important;min-height:0!important;padding:4px 8px!important;font-size:14px!important;width:100%;box-sizing:border-box}
+#order .field:has(>#oSave){align-self:end}
+#order #oSave{height:38px!important;min-height:0!important;padding:0!important}
+#order #oBill{padding:8px 12px!important}
+#order .note{padding:6px 10px!important;font-size:12px}
+</style>
+<style>#order .card>.formgrid>.field:has(>#oSave),#order .card>.formgrid>.field:has(>#oPay){grid-column:1/-1!important}
+#order #oSave{height:56px!important;font-size:19px!important;font-weight:800!important}</style>
+<style>.rc{max-height:88vh;overflow-y:auto!important}</style>
+<style>#oUd[hidden]{display:none!important}#oUd input{width:100%;box-sizing:border-box;margin-bottom:6px}</style>
 </body></html>
 
 <style id="velora-all-screen-fit-fix">
