@@ -2164,6 +2164,59 @@ function askConfirm(msg,onYes){
  } else AG.loading('Khul raha hai…');
 })();
 </script>
+
+<style>
+#staffLock{position:fixed;inset:0;z-index:9000;display:none;overflow:auto;padding:16px;background:radial-gradient(120% 90% at 50% 20%,#661b2a,#330b13 70%)}
+#staffLock.on{display:flex}
+#staffLock form{box-sizing:border-box;margin:auto;width:100%;max-width:360px;background:#fffdf7;color:#2a0a13;border:2px solid #C8962B;border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 20px 50px #0007}
+#staffLock .logo{display:block;width:72px;height:72px;margin:0 auto 12px}
+#staffLock h3{margin:0 0 8px;font:700 22px Georgia,serif;color:#421521}
+#staffLock p{margin:0 0 12px;font-size:14px;line-height:1.45}
+#staffLock input{box-sizing:border-box;width:100%;font-size:16px;color:#2a0a13;background:#fff;border:1px solid #C8962B;text-align:center}
+#staffLock button{width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid #C8962B;background:linear-gradient(135deg,#F7DE8E,#C8962B);color:#2b1d02;font:700 15px Arial,sans-serif;cursor:pointer}
+#staffLock button.alt{background:transparent;color:#661b2a}
+#staffLock button:disabled{opacity:.6}
+#slErr{color:#b3261e;min-height:20px;margin:8px 0 0!important}
+</style>
+<div id="staffLock" role="dialog" aria-modal="true" aria-labelledby="slTitle"><form id="slForm">
+<h3 id="slTitle" style="margin:0 0 6px">Owner password daalo</h3><p>Ye tab sirf owner ke liye hai. Wahi password daalo jo login karte time daala tha.</p>
+<input id="slPass" type="password" autocomplete="off" aria-label="Owner login password">
+<p id="slErr" role="alert"></p>
+<button type="submit" id="slOk">Kholo</button>
+<button type="button" class="alt" id="slBack">Customer Order par wapas</button>
+</form></div>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ let open=false;
+ const lg=document.querySelector('svg.logo[aria-label="Velora logo"]');if(lg)$('slForm').prepend(lg.cloneNode(true));
+ function check(){
+  const a=document.querySelector('.page.active'),locked=!!a&&a.id!=='order';  // sirf order bina password
+  if(!locked)open=false;
+  const show=locked&&!open,box=$('staffLock');
+  document.querySelectorAll('.page').forEach(p=>p.inert=show&&p===a);
+  if(show===box.classList.contains('on'))return;
+  box.classList.toggle('on',show);
+  $('slPass').value=$('slErr').textContent='';
+ }
+ $('slForm').addEventListener('submit',async e=>{
+  e.preventDefault();const v=$('slPass').value;
+  if(!v)return $('slErr').textContent='Password likho.';
+  $('slOk').disabled=true;$('slErr').textContent='Check ho raha hai…';
+  try{await window.slOwnerCheck(v);open=true;$('slErr').textContent='';check();}
+  catch(err){
+   $('slPass').value='';
+   $('slErr').textContent=/wrong-password|invalid-credential|invalid-login/.test(err&&err.code)?'Galat password. Dobara try karo.':'Check nahi ho paya. Internet aur login check karo.';
+  }
+  $('slOk').disabled=false;
+ });
+ $('slBack').onclick=()=>go('order');
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){open=false;check()}});
+ const mo=new MutationObserver(check);
+ document.querySelectorAll('.page').forEach(p=>mo.observe(p,{attributes:true,attributeFilter:['class']}));
+ check();
+})();
+</script>
 <script type="module" id="cloud-js">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -2563,6 +2616,7 @@ function start(){
     catch(e){err.className='ag-err';err.textContent=errMsg(e)}
   };
 
+  window.slOwnerCheck=pw=>signInWithEmailAndPassword(auth,auth.currentUser.email,pw);
   onAuthStateChanged(auth,async u=>{
     if(!u){user=null;synced=new Map();AG.auth();return}
     if(busy)return;
