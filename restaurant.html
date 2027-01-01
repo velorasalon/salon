@@ -3402,7 +3402,8 @@ bar('dgraph',[['📊 Hisaab',id('gDay')],['📈 Graph',id('gBars')],['👨‍�
     msg.style.display='flex';
     if(msg.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       msg.animate([{scale:.6},{scale:1.1},{scale:.97},{scale:1}],{duration:450,easing:'ease-out'});
-    timer = setTimeout(arm, 2000);
+    /* naya entry banane ke bajay purane guard par wapas jao, browser ise skip nahi karta */
+    timer = setTimeout(function(){ hide(); history.forward(); }, 2000);
   });
 })();
 </script>
