@@ -3375,6 +3375,37 @@ bar('dgraph',[['📊 Hisaab',id('gDay')],['📈 Graph',id('gBars')],['👨‍�
 #order #oSave{height:56px!important;font-size:19px!important;font-weight:800!important}</style>
 <style>.rc{max-height:88vh;overflow-y:auto!important}</style>
 <style>#oUd[hidden]{display:none!important}#oUd input{width:100%;box-sizing:border-box;margin-bottom:6px}</style>
+<script id="back-exit-js">
+/* Back button: pehli baar warning, 2 second ke andar dobara dabane par bahar */
+(function(){
+  var armed = !!(history.state && history.state.backGuard), timer = null, msg = null;
+  function hide(){ clearTimeout(timer); if(msg) msg.style.display='none'; }
+  function arm(){
+    hide();
+    if(armed) return;
+    history.pushState({backGuard:true}, '');
+    armed = true;
+  }
+  /* Browser user ke touch ke baad hi back ko rokne deta hai */
+  ['click','touchend','keydown'].forEach(function(e){ document.addEventListener(e, arm, true); });
+  window.addEventListener('popstate', function(e){
+    if(e.state && e.state.backGuard){ armed = true; return; }
+    if(!armed) return;
+    armed = false;
+    if(!msg){
+      msg = document.createElement('div');
+      msg.setAttribute('role','alert');
+      msg.style.cssText='position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:92vw;align-items:center;gap:12px;background:linear-gradient(135deg,#d7141a,#ff6a00);color:#fff;padding:14px 22px 14px 14px;border:3px solid #ffd54a;border-radius:18px;font:700 15px/1.35 sans-serif;z-index:2147483647;box-shadow:0 10px 30px #d7141a80';
+      msg.innerHTML='<span aria-hidden="true" style="flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffd54a;font-size:22px">⚠️</span><span>Band karne ke liye<br>back dobara dabayein</span>';
+      document.body.appendChild(msg);
+    }
+    msg.style.display='flex';
+    if(msg.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      msg.animate([{scale:.6},{scale:1.1},{scale:.97},{scale:1}],{duration:450,easing:'ease-out'});
+    timer = setTimeout(arm, 2000);
+  });
+})();
+</script>
 </body></html>
 
 <style id="velora-all-screen-fit-fix">
